@@ -466,6 +466,7 @@ namespace MonsterConAccessibilityMod
         }
     }
 
+#if !CON_DEMO
     [HarmonyPatch(typeof(ConPopQuizView), "Show")]
     internal static class ConPopQuizViewShowPatch
     {
@@ -479,6 +480,7 @@ namespace MonsterConAccessibilityMod
             });
         }
     }
+#endif
 
     [HarmonyPatch(typeof(PlayersNumberView), "Show")]
     internal static class PlayersNumberViewShowPatch
@@ -528,6 +530,7 @@ namespace MonsterConAccessibilityMod
         }
     }
 
+#if !CON_DEMO
     [HarmonyPatch(typeof(ProloguePcButtonsWidget), "SetDefaultAndHoverButton")]
     internal static class ProloguePcButtonsWidgetSetDefaultPatch
     {
@@ -542,7 +545,9 @@ namespace MonsterConAccessibilityMod
             });
         }
     }
+#endif
 
+#if !CON_DEMO
     [HarmonyPatch(typeof(ComicTypeView), "Show")]
     internal static class ComicTypeViewShowPatch
     {
@@ -577,6 +582,7 @@ namespace MonsterConAccessibilityMod
             });
         }
     }
+#endif
 
     [HarmonyPatch(typeof(ComicView), "SetData")]
     internal static class ComicViewSetDataPatch
@@ -591,6 +597,7 @@ namespace MonsterConAccessibilityMod
         }
     }
 
+#if !CON_DEMO
     [HarmonyPatch(typeof(ComicView), "ShowFinishComic")]
     internal static class ComicViewShowFinishComicPatch
     {
@@ -604,6 +611,7 @@ namespace MonsterConAccessibilityMod
             });
         }
     }
+#endif
 
     [HarmonyPatch(typeof(DatesMenusView), "ShowNpcSelector")]
     internal static class DatesMenusViewShowNpcSelectorPatch
@@ -636,7 +644,11 @@ namespace MonsterConAccessibilityMod
         {
             Run("DatesView.ResumeControlAfterPlayerIntroOrTutorial postfix", () =>
             {
+#if CON_DEMO
+                Plugin.SpeakOnce("location:dates", "Food court. Choose a table.", false, 1f);
+#else
                 Plugin.SpeakOnce("location:dates", "Choose a date location. Pepper indicators are visual only and are not readable by TTS.", false, 1f);
+#endif
             });
         }
     }
@@ -1099,6 +1111,7 @@ namespace MonsterConAccessibilityMod
         }
     }
 
+#if !CON_DEMO
     [HarmonyPatch(typeof(TriggerSeenPlotlinesRandomlyWidget), "UiToggleTriggerSeenPlotlinesRandomly")]
     internal static class TriggerSeenPlotlinesRandomlyWidgetTogglePatch
     {
@@ -1122,6 +1135,7 @@ namespace MonsterConAccessibilityMod
             });
         }
     }
+#endif
 
     [HarmonyPatch(typeof(OutfitPackWidget), "UiToggleOutfitPack")]
     internal static class OutfitPackWidgetTogglePatch

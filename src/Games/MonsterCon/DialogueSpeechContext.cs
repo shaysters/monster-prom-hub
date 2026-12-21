@@ -1,4 +1,4 @@
-﻿using BeautifulGlitch;
+using BeautifulGlitch;
 using Game;
 using UnityEngine;
 
@@ -9,12 +9,18 @@ namespace MonsterConAccessibilityMod
         private static string _speaker;
         private static string _line;
         private static float _time;
+#if CON_DEMO
+        private static string _picture;
+#endif
 
         internal static void SetNext(EventScene scene, string line)
         {
             _speaker = DescribeSpeaker(scene == null ? string.Empty : scene.whoSpeaks);
             _line = UiTextReader.Clean(line);
             _time = Time.realtimeSinceStartup;
+#if CON_DEMO
+            _picture = DemoPictures.Describe(scene);
+#endif
         }
 
         internal static string Apply(string line)
@@ -38,6 +44,12 @@ namespace MonsterConAccessibilityMod
             string speaker = _speaker;
             _speaker = string.Empty;
             _line = string.Empty;
+#if CON_DEMO
+            if (!string.IsNullOrEmpty(_picture))
+            {
+                return speaker + ": " + cleanLine + " " + _picture;
+            }
+#endif
             return speaker + ": " + cleanLine;
         }
 
@@ -60,10 +72,10 @@ namespace MonsterConAccessibilityMod
 
             if (rawSpeaker == "narratorbody")
             {
-                return "narrator";
+                return "Narrator";
             }
 
-            return Humanize(rawSpeaker);
+            return AccessibilityDescriber.GetNpcName(rawSpeaker);
         }
 
         private static PlayerData GetCurrentPlayer()
@@ -106,13 +118,6 @@ namespace MonsterConAccessibilityMod
 
             System.Reflection.MethodInfo method = target.GetType().GetMethod(methodName, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
             return method == null ? null : method.Invoke(target, null);
-        }
-
-        private static string Humanize(string value)
-        {
-            string text = value.Replace("_", " ").Replace("-", " ");
-            text = System.Text.RegularExpressions.Regex.Replace(text, "([a-z])([A-Z])", "$1 $2");
-            return UiTextReader.Clean(text);
         }
     }
 }

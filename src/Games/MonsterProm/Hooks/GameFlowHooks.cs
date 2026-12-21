@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 using MonsterPromAccessibility.Speech;
 using NGameConstants;
@@ -48,9 +49,16 @@ namespace MonsterPromAccessibility.Hooks
         // GameManager.L_StartNewGlobalTurnCallback(List<EPlayerColor> aPlayerNewOrder)
         // fires once per global turn (once per round/week) with the new player order.
         // We announce the order so the blind user always knows who plays in what position.
-        [HarmonyPatch(typeof(GameManager), "L_StartNewGlobalTurnCallback")]
+        // The Monster Prom and Monster Camp demos call it StartNewGlobalTurnCallback.
+        [HarmonyPatch]
         static class Patch_NewGlobalTurn
         {
+            static MethodBase TargetMethod()
+            {
+                return AccessTools.Method(typeof(GameManager), "L_StartNewGlobalTurnCallback")
+                    ?? AccessTools.Method(typeof(GameManager), "StartNewGlobalTurnCallback");
+            }
+
             static void Postfix(List<EPlayerColor> aPlayerNewOrder)
             {
                 if (_speech == null) return;

@@ -19,7 +19,7 @@ namespace MonsterPromAccessibility.Hooks
     public static class GalleryHooks
     {
         private static SpeechRouter _speech;
-        private static readonly Regex HasAlpha = new Regex(@"[a-zA-Z0-9]", RegexOptions.Compiled);
+        private static readonly Regex HasAlpha = new Regex(@"[a-zA-Z0-9]", RegexOptions.None);
 
         public static void Initialize(SpeechRouter speech)
         {

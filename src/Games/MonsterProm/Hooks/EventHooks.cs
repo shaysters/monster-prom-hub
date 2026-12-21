@@ -60,16 +60,24 @@ namespace MonsterPromAccessibility.Hooks
                 int sceneIndex = Traverse.Create(__instance).Field("mEventSceneCounter").GetValue<int>();
 
                 string speaker = string.Empty;
-                if (__instance.EventsToUseRuntime != null
-                    && eventIndex >= 0 && eventIndex < __instance.EventsToUseRuntime.Length)
+#if CAMP_DEMO
+                var events = __instance.Events;
+#else
+                var events = __instance.EventsToUseRuntime;
+#endif
+                if (events != null && eventIndex >= 0 && eventIndex < events.Length)
                 {
-                    var flow = __instance.EventsToUseRuntime[eventIndex];
+                    var flow = events[eventIndex];
                     if (flow.EventScenes != null
                         && sceneIndex >= 0 && sceneIndex < flow.EventScenes.Length)
                     {
                         speaker = flow.EventScenes[sceneIndex].WhoSpeaksNPC ?? string.Empty;
                     }
                 }
+
+#if CAMP_DEMO
+                speaker = CampDemoHooks.CharacterName(speaker);
+#endif
 
                 // Only prepend the speaker name when it changes — not on every line.
                 bool speakerChanged = speaker != _lastSpeaker;
@@ -87,6 +95,11 @@ namespace MonsterPromAccessibility.Hooks
             }
         }
 
+        private static string Sentence(string text)
+        {
+            return text.Length > 0 && ".!?".IndexOf(text[text.Length - 1]) >= 0 ? text : text + ".";
+        }
+
         // Fires when the choice UI opens. Announces both options so the player
         // knows what they are before deciding.
         [HarmonyPatch(typeof(EventManager), "L_ShowEventChoiceOptions")]
@@ -102,7 +115,7 @@ namespace MonsterPromAccessibility.Hooks
                 if (string.IsNullOrEmpty(opt1) && string.IsNullOrEmpty(opt2)) return;
 
                 // Announce both options together so the player has the full picture.
-                string announcement = $"Option 1: {opt1}. Option 2: {opt2}.";
+                string announcement = $"Option 1: {Sentence(opt1)} Option 2: {Sentence(opt2)}";
                 _speech.Speak(announcement);
             }
         }
@@ -129,7 +142,7 @@ namespace MonsterPromAccessibility.Hooks
         // We do NOT strip [UPPERCASE] tokens — those are localization keys that ARE the text.
         private static readonly Regex NguiTag = new Regex(
             @"\[/?(?:[biuBIU]|color(?:=[^\]]+)?|url(?:=[^\]]+)?|size(?:=\d+)?|[0-9a-fA-F]{2,8}|-)\]",
-            RegexOptions.Compiled);
+            RegexOptions.None);
 
         public static string StripNguiMarkup(string text)
         {

@@ -25,6 +25,11 @@ namespace RoadtripAccessibilityProbe
             for (int i = 0; i < withoutTags.Length; i++)
             {
                 char c = withoutTags[i];
+#if ROADTRIP_DEMO
+                // The demo's text has lost some characters: mostly apostrophes ("You'll"), and
+                // the accent in "pur\u00e9ed".
+                if (c == '\uFFFD') c = i > 1 && i + 2 < withoutTags.Length && withoutTags.Substring(i + 1, 2) == "ed" ? '\u00e9' : '\'';
+#endif
                 if (char.IsWhiteSpace(c))
                 {
                     if (!lastWasWhitespace)
@@ -382,6 +387,12 @@ namespace RoadtripAccessibilityProbe
                 return missionsOverlay;
             }
 
+            string pitstopPlace = BuildPitstopLocationFocusSpeech(gameObject);
+            if (!string.IsNullOrEmpty(pitstopPlace))
+            {
+                return pitstopPlace;
+            }
+
             if (IsRoadmapLocationFocus(gameObject))
             {
                 return BuildRoadmapLocationFocusSpeech(gameObject);
@@ -457,6 +468,9 @@ namespace RoadtripAccessibilityProbe
             }
 
             string visibleText = JoinSpeechParts(parts);
+#if ROADTRIP_DEMO
+            visibleText = DemoTitle.ButtonSpeech(gameObject, visibleText);
+#endif
             if (!string.IsNullOrEmpty(visibleText))
             {
                 return visibleText;
@@ -965,7 +979,26 @@ namespace RoadtripAccessibilityProbe
             }
 
             string npcName = GetNpcDisplayName(speakerId);
-            return string.IsNullOrEmpty(npcName) ? CleanIdForSpeech(speakerId) : npcName;
+            if (!string.IsNullOrEmpty(npcName))
+            {
+                return npcName;
+            }
+
+            // Some speakers, such as the narrator, have no display name, only an id.
+            string id = CleanIdForSpeech(speakerId);
+            if (string.Equals(id, "narratorbody", StringComparison.OrdinalIgnoreCase))
+            {
+                return "Narrator";
+            }
+
+            // The gallery names many of the minor characters.
+            string galleryName = GetGameText("GLR_CHR_" + speakerId.ToUpperInvariant());
+            if (!string.IsNullOrEmpty(galleryName))
+            {
+                return galleryName;
+            }
+
+            return id.Length == 0 ? id : char.ToUpper(id[0]) + id.Substring(1);
         }
 
         internal static string BuildPlayerName(object playerData)
@@ -1625,6 +1658,74 @@ namespace RoadtripAccessibilityProbe
             return string.Empty;
         }
 
+        // The places at a pitstop are drawings without any text.
+        private static string BuildPitstopLocationFocusSpeech(GameObject gameObject)
+        {
+            object button = FindComponentInParents(gameObject, "PitstopButton");
+            object widget = button == null ? null : Traverse.Create(button).Field("widget").GetValue();
+            object type = widget == null ? null : Traverse.Create(widget).Field("type").GetValue();
+            string place = type == null ? string.Empty : GetPitstopPlaceName(type.ToString());
+            if (string.IsNullOrEmpty(place))
+            {
+                return string.Empty;
+            }
+
+            List<string> parts = new List<string> { place };
+            try
+            {
+                object manager = Traverse.Create(widget).Field("pitstopView").Field("mPitstopManager").GetValue();
+                object location = Traverse.Create(manager).Method("GetPitstopLocation", type).GetValue();
+                System.Collections.IEnumerable players = Traverse.Create(location).Method("GetPlayers").GetValue() as System.Collections.IEnumerable;
+                List<string> names = new List<string>();
+                object session = Traverse.Create(GetSingletonInstance("GeneralManager")).Field("sessionManager").GetValue();
+                foreach (object playerId in players ?? new object[0])
+                {
+                    string name = BuildPlayerName(Traverse.Create(session).Method("GetPlayer", playerId).GetValue());
+                    if (!string.IsNullOrEmpty(name))
+                    {
+                        names.Add(name);
+                    }
+                }
+
+                if (names.Count > 0)
+                {
+                    parts.Add("Taken by " + string.Join(", ", names.ToArray()));
+                }
+                else if (!Traverse.Create(widget).Method("IsButtonEnabled").GetValue<bool>())
+                {
+                    parts.Add("Not available");
+                }
+            }
+            catch
+            {
+                // The name alone is still useful.
+            }
+
+            return JoinSpeechParts(parts);
+        }
+
+        private static string GetPitstopPlaceName(string type)
+        {
+            switch (type)
+            {
+                case "Car":
+                case "MissionPoints":
+                    return "Car";
+                case "InfoBoard":
+                case "DestinationMission":
+                    return "Info board";
+                case "Bartershop":
+                case "Stats":
+                    return "Bartering stand";
+                case "ScottOrPolly":
+                    return "Rest area, with Scott and Polly";
+                case "Hitchhiker":
+                    return "Bus stop, with a hitchhiker";
+                default:
+                    return string.Empty;
+            }
+        }
+
         private static string BuildGameplayActionFocusSpeech(GameObject gameObject)
         {
             try
@@ -1718,6 +1819,7 @@ namespace RoadtripAccessibilityProbe
                 List<string> parts = new List<string>();
                 AddNormalizedPart(parts, name);
                 AddNormalizedPart(parts, description);
+                AddNormalizedPart(parts, BuildLocationStatCue(locationData));
                 return JoinSpeechParts(parts);
             }
             catch
@@ -1725,6 +1827,27 @@ namespace RoadtripAccessibilityProbe
 
                 return string.Empty;
             }
+        }
+
+        // The small icons under a place's description: a resource some of its actions affect.
+        private static string BuildLocationStatCue(object locationData)
+        {
+            List<string> stats = new List<string>();
+            for (int action = 1; action <= 3; action++)
+            {
+                object eventFlow = Traverse.Create(locationData).Method("GetEventForAction" + action).GetValue();
+                string stat = eventFlow == null ? string.Empty
+                    : CleanIdForSpeech(Traverse.Create(eventFlow).Field("knownStat").GetValue()?.ToString());
+                if (string.IsNullOrEmpty(stat) || string.Equals(stat, "None", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                bool positive = Traverse.Create(eventFlow).Method("IsKnownStatPositive").GetValue<bool>();
+                stats.Add((positive ? "gain " : "lose ") + stat);
+            }
+
+            return stats.Count == 0 ? string.Empty : "Cues: " + string.Join(", ", stats.ToArray()) + ".";
         }
 
         private static bool IsRoadmapLocationFocus(GameObject gameObject)
@@ -2110,6 +2233,42 @@ namespace RoadtripAccessibilityProbe
                 : string.Empty;
         }
 
+        // The sign beside an action says what kind of event it starts. This is the text the game
+        // shows when the mouse rests on it, such as "Guess which resource you'll lose."
+        private static string BuildEventSignText(object eventFlow)
+        {
+            Traverse flow = Traverse.Create(eventFlow);
+            string type = flow.Field("eventType").GetValue()?.ToString() ?? string.Empty;
+            string name = flow.Field("eventName").GetValue() as string ?? string.Empty;
+            string key;
+            if (flow.Field("hasRandomOutcomes").GetValue<bool>()) key = "TOO_EVT_RANDOMOUTCOME";
+            else if (name.Contains("tutorial_")) key = "TOO_EVT_TUTORIAL";
+            else if (type == "Exchange_Gain") key = "TOO_EVT_GUESS_GAIN";
+            else if (type == "Exchange_Forfeit") key = "TOO_EVT_GUESS_FORFEIT";
+            else if (type == "Exchange_Both") key = "TOO_EVT_GUESSBOTH";
+            else if (type == "Quantities") key = "TOO_EVT_QUANTITIES";
+            else if (type == "Incremental") key = "TOO_EVT_INCREMENTAL";
+            else if (name == "nothinghappens") key = "TOO_EVT_NONINTERACTIVE";
+            else key = "TOO_EVT_SPECIAL";
+
+            string text = GetGameText(key);
+            if (string.IsNullOrEmpty(text) && type == "Exchange_Gain") text = GetGameText("TOO_EVT_GUESSGAIN_SHORT");
+            if (string.IsNullOrEmpty(text) && type == "Exchange_Forfeit") text = GetGameText("TOO_EVT_GUESSLOSS_SHORT");
+            if (string.IsNullOrEmpty(text))
+            {
+                return string.Empty;
+            }
+
+            return ".!?".IndexOf(text[text.Length - 1]) >= 0 ? text : text + ".";
+        }
+
+        private static string GetGameText(string key)
+        {
+            object textManager = Traverse.Create(GetSingletonInstance("GeneralManager")).Field("textManager").GetValue();
+            return textManager == null ? string.Empty
+                : NormalizeForSpeech(Traverse.Create(textManager).Method("GetText", key, false).GetValue() as string);
+        }
+
         private static string BuildLocationActionCue(object eventFlow)
         {
             if (eventFlow == null || eventFlow is string)
@@ -2120,15 +2279,15 @@ namespace RoadtripAccessibilityProbe
             try
             {
                 string stat = NormalizeForSpeech(Traverse.Create(eventFlow).Field("knownStat").GetValue()?.ToString());
+                string sign = BuildEventSignText(eventFlow);
                 if (string.IsNullOrEmpty(stat) || string.Equals(stat, "None", StringComparison.OrdinalIgnoreCase))
                 {
-                    return "Cue: unknown resource.";
+                    return string.IsNullOrEmpty(sign) ? "Cue: unknown resource." : sign;
                 }
 
                 bool positive = Traverse.Create(eventFlow).Method("IsKnownStatPositive").GetValue<bool>();
-                return positive
-                    ? "Cue: gain " + CleanIdForSpeech(stat) + "."
-                    : "Cue: lose " + CleanIdForSpeech(stat) + ".";
+                string cue = (positive ? "Cue: gain " : "Cue: lose ") + CleanIdForSpeech(stat) + ".";
+                return string.IsNullOrEmpty(sign) ? cue : cue + " " + sign;
             }
             catch
             {

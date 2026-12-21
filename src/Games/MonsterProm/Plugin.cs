@@ -32,9 +32,11 @@ namespace MonsterPromAccessibility
                 PopQuizHooks.Initialize(Speech);
                 UnlockHooks.Initialize(Speech);
                 AchievementHooks.Initialize(Speech);
+#if !CAMP_DEMO
                 ShopHooks.Initialize(Speech);
-                GameFlowHooks.Initialize(Speech);
                 GalleryHooks.Initialize(Speech);
+#endif
+                GameFlowHooks.Initialize(Speech);
                 MenuHooks.Initialize(Speech);
 
                 // Announces "Blue's turn. Choose a location." automatically when the

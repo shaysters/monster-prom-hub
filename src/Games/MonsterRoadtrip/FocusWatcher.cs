@@ -25,7 +25,7 @@ namespace RoadtripAccessibilityProbe
             TrySpeakCurrentFocus();
         }
 
-        private static void TrySpeakCurrentFocus()
+        private void TrySpeakCurrentFocus()
         {
             System.Type uiCameraType = AccessTools.TypeByName("UICamera");
             if (uiCameraType == null)
@@ -42,19 +42,13 @@ namespace RoadtripAccessibilityProbe
                 return;
             }
 
-            FocusWatcher watcher = FindObjectOfType<FocusWatcher>();
-            if (watcher == null)
-            {
-                return;
-            }
-
             string path = UiTextUtility.BuildPath(go.transform);
-            if (path == watcher._lastPath)
+            if (path == _lastPath)
             {
                 return;
             }
 
-            watcher._lastPath = path;
+            _lastPath = path;
             AccessibilityPatcher.LogFocusedObjectDiagnostics(go, "focuspoll");
             string text = UiTextUtility.BuildFocusSpeech(go);
             text = AccessibilityPatcher.AppendCustomizeNoteIfNeeded(go, text);

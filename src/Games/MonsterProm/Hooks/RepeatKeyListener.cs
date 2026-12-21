@@ -21,16 +21,33 @@ namespace MonsterPromAccessibility.Hooks
 
         internal static void SpeakCurrentCode()
         {
-            if (_missing) return;
-            try { SpeakCore(); }
-            catch (System.TypeLoadException) { _missing = true; }
+            if (!_missing)
+            {
+                try { SpeakCore(); return; }
+                catch (System.TypeLoadException) { _missing = true; }
+            }
+
+            Plugin.Speech?.Speak("The demo has no online play.");
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        private static void TickCore() { OnlineCodeHooks.Tick(); }
+        private static void TickCore()
+        {
+#if !CAMP_DEMO
+            OnlineCodeHooks.Tick();
+#endif
+        }
+
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        private static void SpeakCore() { OnlineCodeHooks.SpeakCurrentCode(); }
+        private static void SpeakCore()
+        {
+#if CAMP_DEMO
+            Plugin.Speech?.Speak("The demo has no online play.");
+#else
+            OnlineCodeHooks.SpeakCurrentCode();
+#endif
+        }
     }
 
     // Injected as a MonoBehaviour on the hub's object.
@@ -70,6 +87,7 @@ namespace MonsterPromAccessibility.Hooks
             if (MonsterPromHub.Hub.SettingsOpen) return;
 
             OnlineCode.Tick();
+            SettingsValues.Tick();
 
             if (UICamera.current == null) return;
 

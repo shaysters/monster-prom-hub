@@ -8,15 +8,21 @@
       { "appId": 743450, "dirName": "Monster Prom", "name": "Monster Prom" },
       { "appId": 1276400, "dirName": "Monster Prom Demo", "name": "Monster Prom demo" },
       { "appId": 1140270, "dirName": "Monster Prom 2 - Monster Camp", "name": "Monster Camp" },
+      { "appId": 1321430, "dirName": "Monster Camp Demo", "name": "Monster Camp demo" },
       { "appId": 1665190, "dirName": "Monster Prom 3 - Monster Roadtrip", "name": "Monster Roadtrip" },
-      { "appId": 2869860, "dirName": "Monster Prom 4 - Monster Con", "name": "Monster Con" }
+      { "appId": 1966250, "dirName": "Monster Roadtrip Demo", "name": "Monster Roadtrip demo" },
+      { "appId": 2869860, "dirName": "Monster Prom 4 - Monster Con", "name": "Monster Con" },
+      { "appId": 3536130, "dirName": "Monster Prom 4 - Monster Con - Demo", "name": "Monster Con demo" }
     ],
     "markers": [
       "MonsterProm.exe",
       "MonsterPromDemo.exe",
       "MonsterCamp.exe",
+      "MonsterCampDemo.exe",
       "MonsterRoadtrip.exe",
-      "MonsterCon.exe"
+      "MonsterRoadtripDemo.exe",
+      "MonsterCon.exe",
+      "MonsterCon_Demo.exe"
     ]
   },
   "userData": {

@@ -1,24 +1,26 @@
-The four Monster Prom mods are now one mod, Monster Prom Hub. Everything each of them read is still read. The version number carries on from the four mods' 1.x versions, so their installers see Monster Prom Hub as an update.
+The demos of Monster Camp, Monster Roadtrip and Monster Con are now playable with Monster Prom Hub, next to the Monster Prom demo.
 
 ### Added
 
-- One mod for Monster Prom (with its DLC and the demo), Monster Camp, Monster Roadtrip and Monster Con. It works out which game it's in.
-- One installer that finds every Monster Prom game you have and installs, updates or removes the mod in each.
-- The same keys in all four games: g repeats, t reads stats, o reads the online code and m opens the settings. The left and right stick clicks repeat and read stats on a controller. None of the four games uses these keys.
-- While you're typing in a name or other text field, the mod's letter keys just type.
-- The stick clicks work on PlayStation controllers too, including the DualSense.
-- A settings list, opened with m: speech output, Windows speech speed, and whether to announce updates. The game's controls are paused while it's open.
-- Monster Con: works with the December 2026 update (the Hololive plotline).
+- The Monster Camp, Monster Roadtrip and Monster Con demos: every screen is read, from the title to the end of the demo, with the same keys as the full games. The installer finds them too.
+- The demos say what a title button does when it only shows a notice in the full game, such as "Online. Online mode will be available on the game's release!"
+- Monster Con demo: the slideshow pictures in the middle of the demo are described.
+- Monster Prom: the title screen's settings read their value with each arrow and after each change, such as "8 of 10" for the music volume.
+- Monster Roadtrip: stops on the map read the resources you can gain or lose there. Actions read their sign, such as "Guess which resource you'll gain and which you'll lose." Places at a pitstop have names, and say who is there or who has taken them.
 
 ### Changed
 
-- Monster Camp now runs on BepInEx, like the other three games, instead of MelonLoader. The installer removes MelonLoader and the old Monster Camp mod.
-- The online code moved from c to o, because Monster Camp, Monster Roadtrip and Monster Con use c for the next subsection. Monster Prom still accepts c.
-- Repeat is g in every game. r still repeats in Monster Prom, Monster Camp and Monster Con, but not in Monster Roadtrip, where the game uses r for Prank Dares.
-- Monster Prom: stats are on t as in the other games, and e still works. The left bumper still repeats.
-- Monster Prom: speech output and speed moved from the settings file and F4 and F5 to the settings list. Your old settings are carried over.
-- Monster Roadtrip and Monster Con: stick clicks no longer read Options on a PlayStation controller as a stick click, which also paused the game.
-- The installer removes the four old mods, so the old and new mods never talk over each other. If an old mod is still there, Monster Prom Hub says so and stays quiet.
+- Monster Prom: the customisation screen says "Name" and "Pronouns" before each value, and the player count screen asks its question.
+- Monster Roadtrip and Monster Con: characters are called by their proper names, and the narrator is always "Narrator".
+- Monster Con: places on the map are called by the name on their sign, such as "Hotel & outdoors".
+
+### Fixed
+
+- Monster Prom: typing a name with the on-screen letters no longer sets off the mod's letter keys, and each letter you type is spoken.
+- Monster Prom demo: the button to get the full game can be reached with the arrow keys, to the right of Settings.
+- Monster Con: the first answer is read as soon as the choices open, without having to move off it and back.
+- Monster Con: if a game update changes one screen, the mod keeps reading all the others.
+- Monster Roadtrip: a focused item that the mod had missed is read again.
 
 - Join the Discord to chat, get help or report problems: <https://discord.gg/KNDXhztGGK>
 - Support shaysters on Ko-fi: <https://ko-fi.com/shaysters>
