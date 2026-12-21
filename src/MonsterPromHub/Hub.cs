@@ -10,7 +10,7 @@ namespace MonsterPromHub
     public static class Hub
     {
         public const string Name = "Monster Prom Hub";
-        public const string Version = "2.2.0";
+        public const string Version = "2.3.0";
 
         public static ManualLogSource Log { get; internal set; }
 

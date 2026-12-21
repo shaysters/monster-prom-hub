@@ -2,7 +2,7 @@
 
 All notable changes to Monster Prom Hub. Newest first.
 
-## Unreleased
+## 2.3.0
 
 Pictures are now described by themselves while you play, so you rarely need the i key.
 
