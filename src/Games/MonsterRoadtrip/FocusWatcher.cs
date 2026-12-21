@@ -89,7 +89,7 @@ namespace RoadtripAccessibilityProbe
             bool isInfoManualChrome = path.Contains("/InfoManual/Container/Buttons/BackButton")
                 || path.Contains("/InfoManual/Container/Viewer/PageNavigation/");
 
-            return (isGalleryChrome && Plugin.Speech.WasRecentSource("gallery:", 10f))
+            return (isGalleryChrome && Plugin.Speech.WasRecentSource("gallery:", 1f))
                 || (isInfoManualChrome && Plugin.Speech.WasRecentSource("infomanual:", 10f));
         }
 

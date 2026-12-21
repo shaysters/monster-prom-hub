@@ -26,19 +26,6 @@ namespace RoadtripAccessibilityProbe
             PatchNamedMethod(harmony, "TitleUIManager", "UiGoToCustomizeScreen", nameof(OnUiGoToCustomizeScreen));
             PatchNamedMethod(harmony, "TitleUIManager", "UiFadeOutAndLoadGalleryScene", nameof(OnUiGoToGalleryScene));
             PatchNamedMethod(harmony, "TitleUIManager", "UiFadeOutAndLoadStickersScene", nameof(OnUiGoToStickersScene));
-            PatchNamedMethod(harmony, "GalleryUIManager", "ShowTab", nameof(OnGalleryShowTab));
-            PatchNamedMethod(harmony, "GalleryUIManager", "ShowFocusImage", nameof(OnGalleryShowFocusImage));
-            PatchMethod(harmony, "GalleryUIManager", "SetCurrentImages", nameof(OnGallerySetCurrentImages), typeof(bool));
-            PatchNamedMethod(harmony, "GalleryPageNavigation", "AdvancePage", nameof(OnGalleryPageChanged));
-            PatchNamedMethod(harmony, "GalleryPageNavigation", "GoBackPage", nameof(OnGalleryPageChanged));
-            PatchNamedMethod(harmony, "GalleryStats", "SetDataToLabels", nameof(OnGalleryStatsSetDataToLabels));
-            PatchNamedMethod(harmony, "StickerUIManager", "GoToStickersMainView", nameof(OnStickerMainView));
-            PatchNamedMethod(harmony, "StickerUIManager", "GoToBackgroundSelection", nameof(OnStickerBackgroundSelectionView));
-            PatchNamedMethod(harmony, "StickerUIManager", "GoToViewMyDesigns", nameof(OnStickerMyDesignsView));
-            PatchNamedMethod(harmony, "StickerUIManager", "GoToViewStickerComposition", nameof(OnStickerCompositionView));
-            PatchNamedMethod(harmony, "StickerTabsWidget", "ShowTab", nameof(OnStickerTabChanged));
-            PatchNamedMethod(harmony, "StickerPageNavigation", "AdvancePage", nameof(OnStickerPageChanged));
-            PatchNamedMethod(harmony, "StickerPageNavigation", "GoBackPage", nameof(OnStickerPageChanged));
             PatchMethod(harmony, "TitleCustomizeRoadtrip", "SetNoteInfo", nameof(OnCustomizeNoteInfo), typeof(string));
             PatchNamedMethod(harmony, "SimpleInfoManualView", "ShowInitialPage", nameof(OnInfoManualShowInitialPage));
             PatchMethod(harmony, "SimpleInfoManualView", "ShowSlide", nameof(OnInfoManualShowSlide), typeof(int));
@@ -908,81 +895,7 @@ namespace RoadtripAccessibilityProbe
         {
         }
 
-        public static void OnGalleryShowTab(object __instance)
-        {
-            UiTextUtility.ExportVisibleGalleryImages(__instance);
-            SpeakGalleryStatsIfCurrent(__instance);
-        }
-
-        public static void OnGalleryShowFocusImage(object __instance, object aGalleryImage)
-        {
-            string text = BuildGalleryFocusAnnouncement(__instance, aGalleryImage);
-            if (!string.IsNullOrEmpty(text))
-            {
-                Plugin.Speech.Speak(text, interrupt: true, sourceTag: "gallery:focus");
-            }
-        }
-
-        public static void OnGalleryPageChanged(object __instance)
-        {
-            UiTextUtility.ExportVisibleGalleryImagesFromPageNavigation(__instance);
-            string text = BuildPagedAnnouncement(
-                "MOD_GALLERY_PAGE",
-                __instance,
-                "page", "total");
-
-            object galleryUiManager = UiTextUtility.GetGalleryUiManagerFromPageNavigation(__instance);
-            SpeakGalleryPage(galleryUiManager, text, "gallery:page", includeUnlockedEntries: false);
-        }
-
-        public static void OnGallerySetCurrentImages(object __instance, bool aOnlyUpdateSameImages)
-        {
-            if (!aOnlyUpdateSameImages)
-            {
-                return;
-            }
-
-            UiTextUtility.ExportVisibleGalleryImages(__instance);
-            object pageNavigation = Traverse.Create(__instance).Field("pageNavigation").GetValue();
-            string pageText = BuildPagedAnnouncement("MOD_GALLERY_PAGE", pageNavigation, "page", "total");
-            SpeakGalleryPage(__instance, pageText, "gallery:pagecontent", includeUnlockedEntries: false);
-        }
-
-        public static void OnGalleryStatsSetDataToLabels(object __instance)
-        {
-            string speech = BuildGalleryStatsSpeech(__instance);
-            if (string.IsNullOrEmpty(speech))
-            {
-                return;
-            }
-
-            Plugin.Speech.Speak(speech, interrupt: true, sourceTag: "gallery:stats");
-        }
-
-        private static void SpeakGalleryStatsIfCurrent(object galleryUiManager)
-        {
-            if (galleryUiManager == null || Plugin.Speech == null)
-            {
-                return;
-            }
-
-            string tabTitle = UiTextUtility.NormalizeForSpeech(ReadLabelText(galleryUiManager, "tabTitleLabel"));
-            if (!string.Equals(tabTitle, "Stats", StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
-            object galleryStats = Traverse.Create(galleryUiManager).Field("galleryStats").GetValue();
-            string speech = BuildGalleryStatsSpeech(galleryStats);
-            if (string.IsNullOrEmpty(speech))
-            {
-                return;
-            }
-
-            Plugin.Speech.Speak(speech, interrupt: false, sourceTag: "gallery:stats:tab");
-        }
-
-        private static string BuildGalleryStatsSpeech(object galleryStats)
+        internal static string BuildGalleryStatsSpeech(object galleryStats)
         {
             if (galleryStats == null)
             {
@@ -1028,49 +941,6 @@ namespace RoadtripAccessibilityProbe
             }
 
             parts.Add(label + ": " + value);
-        }
-
-        public static void OnStickerMainView()
-        {
-            Plugin.Speech.Speak(Plugin.Localization.Get("MOD_STICKERS_MAIN_VIEW"), interrupt: true, sourceTag: "stickers:view:main");
-        }
-
-        public static void OnStickerBackgroundSelectionView()
-        {
-            Plugin.Speech.Speak(Plugin.Localization.Get("MOD_STICKERS_BACKGROUND_VIEW"), interrupt: true, sourceTag: "stickers:view:background");
-        }
-
-        public static void OnStickerMyDesignsView()
-        {
-            Plugin.Speech.Speak(Plugin.Localization.Get("MOD_STICKERS_MY_DESIGNS_VIEW"), interrupt: true, sourceTag: "stickers:view:mydesigns");
-        }
-
-        public static void OnStickerCompositionView()
-        {
-            Plugin.Speech.Speak(Plugin.Localization.Get("MOD_STICKERS_COMPOSITION_VIEW"), interrupt: true, sourceTag: "stickers:view:composition");
-        }
-
-        public static void OnStickerTabChanged(object __instance)
-        {
-            string text = BuildStickerTabAnnouncement(__instance);
-            if (!string.IsNullOrEmpty(text))
-            {
-                Plugin.Speech.Speak(text, interrupt: true, sourceTag: "stickers:tab");
-            }
-        }
-
-        public static void OnStickerPageChanged(object __instance)
-        {
-            string text = BuildPagedAnnouncement(
-                "MOD_STICKERS_PAGE",
-                __instance,
-                "page", "total");
-
-            if (!string.IsNullOrEmpty(text))
-            {
-                int currentPage = GetCurrentPageOneBased(__instance);
-                Plugin.Speech.Speak(text, interrupt: true, sourceTag: "stickers:page:" + currentPage);
-            }
         }
 
         public static void OnCustomizeNoteInfo(object __instance, string aNoteType)
@@ -1348,135 +1218,6 @@ namespace RoadtripAccessibilityProbe
             }
         }
 
-        private static string BuildGalleryTabAnnouncement(object galleryUiManager)
-        {
-            if (galleryUiManager == null)
-            {
-                return string.Empty;
-            }
-
-            string tabTitle = UiTextUtility.NormalizeForSpeech(ReadLabelText(galleryUiManager, "tabTitleLabel"));
-            if (string.IsNullOrEmpty(tabTitle))
-            {
-                return string.Empty;
-            }
-
-            object pageNavigation = Traverse.Create(galleryUiManager).Field("pageNavigation").GetValue();
-            int totalPages = GetNumPages(pageNavigation);
-            if (totalPages > 1)
-            {
-                return Plugin.Localization.Get(
-                    "MOD_GALLERY_TAB_PAGE",
-                    "tab", tabTitle,
-                    "page", GetCurrentPageOneBased(pageNavigation).ToString(),
-                    "total", totalPages.ToString());
-            }
-
-            return Plugin.Localization.Get("MOD_GALLERY_TAB", "tab", tabTitle);
-        }
-
-        private static string BuildGalleryFocusAnnouncement(object galleryUiManager, object galleryImage)
-        {
-            if (galleryImage == null)
-            {
-                return string.Empty;
-            }
-
-            return UiTextUtility.BuildGalleryImageFocusSpeech((galleryImage as Component)?.gameObject);
-        }
-
-        private static void SpeakGalleryPage(object galleryUiManager, string pageText, string sourceTagPrefix, bool includeUnlockedEntries)
-        {
-            if (Plugin.Speech == null)
-            {
-                return;
-            }
-
-            object pageNavigation = galleryUiManager != null ? Traverse.Create(galleryUiManager).Field("pageNavigation").GetValue() : null;
-            int currentPage = GetCurrentPageOneBased(pageNavigation);
-            string pageSource = sourceTagPrefix + ":" + currentPage;
-            if (!string.IsNullOrEmpty(pageText))
-            {
-                Plugin.Speech.Speak(pageText, interrupt: true, sourceTag: pageSource);
-            }
-
-            List<string> entries = includeUnlockedEntries
-                ? UiTextUtility.BuildVisibleGalleryPageEntries(galleryUiManager)
-                : UiTextUtility.BuildVisibleLockedGalleryPageEntries(galleryUiManager);
-            for (int i = 0; i < entries.Count; i++)
-            {
-                Plugin.Speech.Speak(entries[i], interrupt: false, sourceTag: pageSource + ":entry:" + (i + 1));
-            }
-        }
-
-        private static string BuildStickerTabAnnouncement(object stickerTabsWidget)
-        {
-            if (stickerTabsWidget == null)
-            {
-                return string.Empty;
-            }
-
-            object currentTab = Traverse.Create(stickerTabsWidget).Method("GetCurrentTab").GetValue();
-            GameObject currentTabGo = (currentTab as Component)?.gameObject;
-            string tabTitle = UiTextUtility.NormalizeForSpeech(UiTextUtility.ExtractUiText(currentTabGo));
-            if (string.IsNullOrEmpty(tabTitle))
-            {
-                return string.Empty;
-            }
-
-            object pageNavigation = Traverse.Create(stickerTabsWidget).Field("pageNavigation").GetValue();
-            int totalPages = GetNumPages(pageNavigation);
-            if (totalPages > 1)
-            {
-                return Plugin.Localization.Get(
-                    "MOD_STICKERS_TAB_PAGE",
-                    "tab", tabTitle,
-                    "page", GetCurrentPageOneBased(pageNavigation).ToString(),
-                    "total", totalPages.ToString());
-            }
-
-            return Plugin.Localization.Get("MOD_STICKERS_TAB", "tab", tabTitle);
-        }
-
-        private static string BuildPagedAnnouncement(string localizationKey, object pageNavigation, string pageToken, string totalToken)
-        {
-            if (pageNavigation == null)
-            {
-                return string.Empty;
-            }
-
-            int totalPages = GetNumPages(pageNavigation);
-            if (totalPages <= 1)
-            {
-                return string.Empty;
-            }
-
-            return Plugin.Localization.Get(
-                localizationKey,
-                pageToken, GetCurrentPageOneBased(pageNavigation).ToString(),
-                totalToken, totalPages.ToString());
-        }
-
-        private static int GetCurrentPageOneBased(object pageNavigation)
-        {
-            if (pageNavigation == null)
-            {
-                return 0;
-            }
-
-            return Traverse.Create(pageNavigation).Method("GetCurrentPage").GetValue<int>() + 1;
-        }
-
-        private static int GetNumPages(object pageNavigation)
-        {
-            if (pageNavigation == null)
-            {
-                return 0;
-            }
-
-            return Traverse.Create(pageNavigation).Method("GetNumOfPages").GetValue<int>();
-        }
-
         private static void SpeakFullCreditsPage(object instance, string sourceTag)
         {
             if (instance == null)
@@ -1524,7 +1265,7 @@ namespace RoadtripAccessibilityProbe
             bool isInfoManualChrome = path.Contains("/InfoManual/Container/Buttons/BackButton")
                 || path.Contains("/InfoManual/Container/Viewer/PageNavigation/");
 
-            return (isGalleryChrome && Plugin.Speech != null && Plugin.Speech.WasRecentSource("gallery:", 10f))
+            return (isGalleryChrome && Plugin.Speech != null && Plugin.Speech.WasRecentSource("gallery:", 1f))
                 || (isInfoManualChrome && Plugin.Speech != null && Plugin.Speech.WasRecentSource("infomanual:", 10f));
         }
     }

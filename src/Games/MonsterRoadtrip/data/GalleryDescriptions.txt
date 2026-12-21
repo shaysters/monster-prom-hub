@@ -11,7 +11,6 @@
 # SPEECH:fa_gallery_fanart_example=Fan art of two characters standing together at night.
 DESC:placeholder_ui=Small green square with white x_x text.
 DESC:achievement_hidden=Small square achievement image filled with gray question marks on a dark gray background, with one large cream-colored question mark in the center inside a rounded cream border.
-DESC:background_transparentpixel=Transparent empty image layer.
 DESC:halflocation|achievement_halflocation=Small square achievement image of a cream-colored walking figure with a black backpack and a bright pink beret, shown on a dark teal background inside a rounded white border.
 DESC:alllocation|achievement_alllocation=Small square achievement image of a cream-colored walking figure with a black backpack and a bright pink top hat, pulling a yellow rolling suitcase on a purple and teal background inside a rounded white border.
 DESC:halfevent|achievement_halfevent=Small square achievement image of a cream-colored walking figure with a black backpack, a pink knit cap with a black pom-pom, and a pink suitcase, pulling a yellow rolling suitcase on a dark teal background inside a rounded white border.

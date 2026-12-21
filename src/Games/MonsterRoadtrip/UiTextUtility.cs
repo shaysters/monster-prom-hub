@@ -258,7 +258,12 @@ namespace RoadtripAccessibilityProbe
                     || path.Contains("/TopPanel/GalleryLayouts/")
                     || FindComponentInParents(gameObject, "GalleryTab") != null
                     || FindComponentInParents(gameObject, "FakeGalleryTab") != null)
-                && Plugin.Speech.WasRecentSource("gallery:", 20f))
+                && Plugin.Speech.WasRecentSource("gallery:", 0.6f))
+            {
+                return true;
+            }
+
+            if (StickerStudio.JustSpoke)
             {
                 return true;
             }
@@ -316,10 +321,22 @@ namespace RoadtripAccessibilityProbe
                 return string.Empty;
             }
 
-            string galleryOrStickerFocus = BuildGalleryOrStickerFocusSpeech(gameObject);
-            if (!string.IsNullOrEmpty(galleryOrStickerFocus) || IsHandledGalleryOrStickerFocus(gameObject))
+            // Null means it's said another way; empty means it isn't theirs.
+            string picture = GalleryAccessibility.Describe(gameObject);
+            if (picture == string.Empty)
             {
-                return galleryOrStickerFocus;
+                picture = StickerStudio.Describe(gameObject);
+            }
+
+            if (picture != string.Empty)
+            {
+                return picture ?? string.Empty;
+            }
+
+            string stickerPage = BuildStickerPageNavigationSpeech(gameObject);
+            if (!string.IsNullOrEmpty(stickerPage))
+            {
+                return stickerPage;
             }
 
             string infoManual = BuildInfoManualFocusSpeech(gameObject);
@@ -1249,18 +1266,6 @@ namespace RoadtripAccessibilityProbe
             return FindComponentInParents(gameObject, "EventChoiceButton") != null
                 || FindComponentInParents(gameObject, "LocationActionButton") != null
                 || FindComponentInParents(gameObject, "ActionButton") != null;
-        }
-
-        private static bool IsHandledGalleryOrStickerFocus(GameObject gameObject)
-        {
-            if (gameObject == null)
-            {
-                return false;
-            }
-
-            return FindComponentInParents(gameObject, "GalleryTab") != null
-                || FindComponentInParents(gameObject, "FakeGalleryTab") != null
-                || FindComponentInParents(gameObject, "StickerTab") != null;
         }
 
         internal static GameObject GetCurrentNavigationObject()
@@ -2411,568 +2416,13 @@ namespace RoadtripAccessibilityProbe
             }
         }
 
-        private static string BuildGalleryOrStickerFocusSpeech(GameObject gameObject)
+        // GalleryDescriptions.txt's words for a gallery picture, by its number there.
+        internal static string ManualGalleryDescription(string id, string spriteName)
         {
-            string galleryPageSpeech = BuildGalleryPageNavigationSpeech(gameObject);
-            if (!string.IsNullOrEmpty(galleryPageSpeech))
-            {
-                return galleryPageSpeech;
-            }
-
-            string stickerPageSpeech = BuildStickerPageNavigationSpeech(gameObject);
-            if (!string.IsNullOrEmpty(stickerPageSpeech))
-            {
-                return stickerPageSpeech;
-            }
-
-            string galleryImageSpeech = BuildGalleryImageFocusSpeech(gameObject);
-            if (!string.IsNullOrEmpty(galleryImageSpeech))
-            {
-                return galleryImageSpeech;
-            }
-
-            object galleryTab = FindComponentInParents(gameObject, "GalleryTab");
-            if (galleryTab != null)
-            {
-                object galleryUiManager = Traverse.Create(galleryTab).Field("mGalleryUIManager").GetValue();
-                object tabType = Traverse.Create(galleryTab).Field("tabType").GetValue();
-                bool isCurrent = false;
-                if (galleryUiManager != null && tabType != null)
-                {
-                    object currentResult = Traverse.Create(galleryUiManager).Method("IsGalleryTabCurrent", tabType).GetValue();
-                    if (currentResult is bool currentBool)
-                    {
-                        isCurrent = currentBool;
-                    }
-                }
-
-                string tabSpeech = GetGalleryTabSpeech(tabType?.ToString());
-                if (string.IsNullOrEmpty(tabSpeech))
-                {
-                    tabSpeech = CleanIdForSpeech(tabType?.ToString());
-                }
-
-                return isCurrent && !string.IsNullOrEmpty(tabSpeech)
-                    ? tabSpeech + ". Selected."
-                    : tabSpeech;
-            }
-
-            object fakeGalleryTab = FindComponentInParents(gameObject, "FakeGalleryTab");
-            if (fakeGalleryTab != null)
-            {
-                object selectedValue = Traverse.Create(fakeGalleryTab).Field("isSelected").GetValue();
-                bool isSelected = selectedValue is bool selectedBool && selectedBool;
-                string tabSpeech = string.Empty;
-                switch ((gameObject.name ?? string.Empty).Trim())
-                {
-                    case "Fake_GalleryTab_Backgrounds":
-                        tabSpeech = Plugin.Localization.Get("MOD_GALLERY_TAB_Backgrounds");
-                        break;
-                    case "Fake_GalleryTab_Sketches":
-                        tabSpeech = Plugin.Localization.Get("MOD_GALLERY_TAB_Sketches");
-                        break;
-                }
-
-                return isSelected && !string.IsNullOrEmpty(tabSpeech)
-                    ? tabSpeech + ". Selected."
-                    : tabSpeech;
-            }
-
-            object stickerTab = FindComponentInParents(gameObject, "StickerTab");
-            if (stickerTab != null)
-            {
-                return string.Empty;
-            }
-
-            string path = BuildPath(gameObject.transform);
-            if (path.Contains("/Gallery/") || path.Contains("/TopPanel/GalleryTabs/"))
-            {
-                switch (gameObject.name)
-                {
-                    case "pageDown":
-                    case "NextPageButton":
-                        return Plugin.Localization.Get("MOD_GALLERY_NEXT_PAGE");
-                    case "pageUp":
-                    case "PrevPageButton":
-                        return Plugin.Localization.Get("MOD_GALLERY_PREV_PAGE");
-                    case "Fake_GalleryTab_Backgrounds":
-                        return Plugin.Localization.Get("MOD_GALLERY_TAB_Backgrounds");
-                    case "Fake_GalleryTab_Sketches":
-                        return Plugin.Localization.Get("MOD_GALLERY_TAB_Sketches");
-                }
-            }
-
-            if (path.Contains("/Stickers"))
-            {
-                switch (gameObject.name)
-                {
-                    case "pageDown":
-                    case "NextPageButton":
-                        return Plugin.Localization.Get("MOD_STICKERS_NEXT_PAGE");
-                    case "pageUp":
-                    case "PrevPageButton":
-                        return Plugin.Localization.Get("MOD_STICKERS_PREV_PAGE");
-                }
-            }
-
-            return string.Empty;
-        }
-
-        internal static string BuildGalleryImageFocusSpeech(GameObject gameObject)
-        {
-            object galleryImage = FindComponentInParents(gameObject, "GalleryImage");
-            if (galleryImage == null)
-            {
-                return string.Empty;
-            }
-
-            string reflectedSpeech = BuildGalleryImageFocusSpeechFromData(galleryImage);
-            if (!string.IsNullOrEmpty(reflectedSpeech))
-            {
-                return reflectedSpeech;
-            }
-
-            List<string> parts = new List<string>();
-            AddNormalizedPart(parts, ReadLabelText(galleryImage, "itemNameLabel"));
-            AddNormalizedPart(parts, ReadLabelText(galleryImage, "itemDescriptionLabel"));
-
-            object galleryManager = Traverse.Create(galleryImage).Field("mGalleryManager").GetValue();
-            if (galleryManager != null)
-            {
-                object currentLayout = Traverse.Create(galleryManager).Field("mCurrentLayout").GetValue();
-                string focusType = Traverse.Create(currentLayout).Field("galleryFocusType").GetValue()?.ToString() ?? string.Empty;
-                if (string.Equals(focusType, "CustomFocus", StringComparison.Ordinal))
-                {
-                    AddNormalizedPart(parts, ReadLabelText(currentLayout, "nameLabel"));
-                    AddNormalizedPart(parts, ReadLabelText(currentLayout, "descriptionLabel"));
-                }
-                else
-                {
-                    object focusPanel = Traverse.Create(galleryManager).Field("focusPanel").GetValue();
-                    AddNormalizedPart(parts, ReadLabelText(focusPanel, "textLabel"));
-                }
-            }
-
-            return parts.Count == 0 ? string.Empty : string.Join(". ", parts.ToArray());
-        }
-
-        internal static void ExportVisibleGalleryImages(object galleryUiManager)
-        {
-        }
-
-        internal static void ExportVisibleGalleryImagesFromPageNavigation(object pageNavigation)
-        {
-        }
-
-        internal static object GetGalleryUiManagerFromPageNavigation(object pageNavigation)
-        {
-            if (pageNavigation == null)
-            {
-                return null;
-            }
-
-            return Traverse.Create(pageNavigation).Field("mGalleryUIManager").GetValue()
-                ?? Traverse.Create(pageNavigation).Field("galleryUIManager").GetValue()
-                ?? Traverse.Create(pageNavigation).Field("mGalleryUiManager").GetValue();
-        }
-
-        internal static List<string> BuildVisibleGalleryPageEntries(object galleryUiManager)
-        {
-            object currentLayout = galleryUiManager != null ? Traverse.Create(galleryUiManager).Field("mCurrentLayout").GetValue() : null;
-            if (IsAchievementsLayout(currentLayout))
-            {
-                return BuildVisibleAchievementPageEntries(galleryUiManager);
-            }
-
-            object imagesList = currentLayout != null ? Traverse.Create(currentLayout).Method("GetImagesList").GetValue() : null;
-            System.Collections.IEnumerable images = imagesList as System.Collections.IEnumerable;
-            if (images == null)
-            {
-                return new List<string>();
-            }
-
-            List<string> entries = new List<string>();
-            int visibleIndex = 0;
-            foreach (object galleryImage in images)
-            {
-                if (galleryImage == null)
-                {
-                    continue;
-                }
-
-                Component component = galleryImage as Component;
-                if (component == null || component.gameObject == null || !component.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-
-                string entrySpeech = BuildGalleryImageFocusSpeechFromData(galleryImage);
-                if (string.IsNullOrEmpty(entrySpeech))
-                {
-                    continue;
-                }
-
-                visibleIndex++;
-                entries.Add("Gallery item " + visibleIndex + ". " + entrySpeech);
-            }
-
-            return entries;
-        }
-
-        internal static List<string> BuildVisibleLockedGalleryPageEntries(object galleryUiManager)
-        {
-            object currentLayout = galleryUiManager != null ? Traverse.Create(galleryUiManager).Field("mCurrentLayout").GetValue() : null;
-            if (currentLayout == null || IsAchievementsLayout(currentLayout))
-            {
-                return new List<string>();
-            }
-
-            object imagesList = Traverse.Create(currentLayout).Method("GetImagesList").GetValue();
-            System.Collections.IEnumerable images = imagesList as System.Collections.IEnumerable;
-            if (images == null)
-            {
-                return new List<string>();
-            }
-
-            List<string> entries = new List<string>();
-            int visibleIndex = 0;
-            foreach (object galleryImage in images)
-            {
-                if (galleryImage == null)
-                {
-                    continue;
-                }
-
-                Component component = galleryImage as Component;
-                if (component == null || component.gameObject == null || !component.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-
-                object galleryImageData = Traverse.Create(galleryImage).Method("GetCurrentGalleryImageData").GetValue();
-                if (galleryImageData == null)
-                {
-                    continue;
-                }
-
-                visibleIndex++;
-                if (IsGalleryImageDataAvailable(galleryImageData))
-                {
-                    continue;
-                }
-
-                string lockedSpeech = BuildLockedGalleryPlaceholderSpeech(galleryImage);
-                if (string.IsNullOrEmpty(lockedSpeech))
-                {
-                    continue;
-                }
-
-                entries.Add("Gallery item " + visibleIndex + ". " + lockedSpeech);
-            }
-
-            return entries;
-        }
-
-        internal static List<string> BuildVisibleAchievementPageEntries(object galleryUiManager)
-        {
-            object currentLayout = galleryUiManager != null ? Traverse.Create(galleryUiManager).Field("mCurrentLayout").GetValue() : null;
-            if (!IsAchievementsLayout(currentLayout))
-            {
-                return new List<string>();
-            }
-
-            object imagesList = Traverse.Create(currentLayout).Method("GetImagesList").GetValue();
-            System.Collections.IEnumerable images = imagesList as System.Collections.IEnumerable;
-            if (images == null)
-            {
-                return new List<string>();
-            }
-
-            List<string> entries = new List<string>();
-            int visibleIndex = 0;
-            foreach (object galleryImage in images)
-            {
-                if (galleryImage == null)
-                {
-                    continue;
-                }
-
-                Component component = galleryImage as Component;
-                if (component == null || component.gameObject == null || !component.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-
-                object galleryImageData = Traverse.Create(galleryImage).Method("GetCurrentGalleryImageData").GetValue();
-                string id = NormalizeForSpeech(galleryImageData != null
-                    ? Traverse.Create(galleryImageData).Method("GetId").GetValue() as string
-                    : string.Empty);
-                if (string.IsNullOrEmpty(id))
-                {
-                    continue;
-                }
-
-                string entrySpeech = BuildAchievementGalleryEntrySpeech(galleryImage);
-                if (string.IsNullOrEmpty(entrySpeech))
-                {
-                    continue;
-                }
-
-                visibleIndex++;
-                entries.Add("Achievement " + visibleIndex + ". " + entrySpeech);
-            }
-
-            return entries;
-        }
-
-        internal static bool IsAchievementsGallery(object galleryUiManager)
-        {
-            object currentLayout = galleryUiManager != null ? Traverse.Create(galleryUiManager).Field("mCurrentLayout").GetValue() : null;
-            return IsAchievementsLayout(currentLayout);
-        }
-
-        internal static bool IsAchievementsGalleryFromPageNavigation(object pageNavigation)
-        {
-            if (pageNavigation == null)
-            {
-                return false;
-            }
-
-            object galleryUiManager = GetGalleryUiManagerFromPageNavigation(pageNavigation);
-            return IsAchievementsGallery(galleryUiManager);
-        }
-
-        private static string BuildGalleryImageFocusSpeechFromData(object galleryImage)
-        {
-            try
-            {
-                object galleryImageData = Traverse.Create(galleryImage).Method("GetCurrentGalleryImageData").GetValue();
-                if (galleryImageData == null)
-                {
-                    return string.Empty;
-                }
-
-                string id = NormalizeForSpeech(Traverse.Create(galleryImageData).Method("GetId").GetValue() as string);
-                string imageType = NormalizeForSpeech(Traverse.Create(galleryImageData).Method("GetGalleryImageType").GetValue()?.ToString());
-                string spriteName = GetGalleryImageSpriteName(galleryImage);
-                string spriteSpecificId = BuildGalleryVariantKey(id, spriteName);
-                object galleryManager = Traverse.Create(galleryImage).Field("mGalleryManager").GetValue();
-                object currentLayout = galleryManager != null ? Traverse.Create(galleryManager).Field("mCurrentLayout").GetValue() : null;
-                string focusType = currentLayout != null
-                    ? NormalizeForSpeech(Traverse.Create(currentLayout).Field("galleryFocusType").GetValue()?.ToString())
-                    : string.Empty;
-
-                if (string.IsNullOrEmpty(id) || galleryManager == null)
-                {
-                    return string.Empty;
-                }
-
-                if (!IsGalleryImageDataAvailable(galleryImageData))
-                {
-                    string lockedSpeech = BuildLockedGalleryPlaceholderSpeech(galleryImage);
-                    return lockedSpeech;
-                }
-
-                string manualSpeech = GetManualGallerySpeech(spriteSpecificId, id, spriteName);
-                if (string.IsNullOrEmpty(manualSpeech))
-                {
-                    manualSpeech = GetLayeredManualGalleryDescription(id);
-                }
-
-                if (!string.IsNullOrEmpty(manualSpeech))
-                {
-                    return NormalizeForSpeech(manualSpeech);
-                }
-
-                object generalManager = GetSingletonInstance("GeneralManager");
-                object textManager = generalManager != null ? Traverse.Create(generalManager).Field("textManager").GetValue() : null;
-                object database = generalManager != null ? Traverse.Create(generalManager).Field("database").GetValue() : null;
-                if (textManager == null)
-                {
-                    return string.Empty;
-                }
-
-                string title = string.Empty;
-                string description = string.Empty;
-                if (string.Equals(focusType, "CustomFocus", StringComparison.Ordinal))
-                {
-                    BuildCustomFocusGalleryText(galleryImage, galleryImageData, textManager, database, imageType, id, out title, out description);
-                }
-                else
-                {
-                    title = BuildStandardFocusGalleryText(galleryImageData, textManager, imageType, id);
-                }
-
-                string manualTitle = GetManualGalleryTitle(spriteSpecificId, id, spriteName);
-                string manualDescription = GetManualGalleryDescription(spriteSpecificId, id, spriteName);
-                if (!string.IsNullOrEmpty(manualTitle))
-                {
-                    title = manualTitle;
-                }
-
-                if (!string.IsNullOrEmpty(manualDescription))
-                {
-                    description = manualDescription;
-                    if (!string.Equals(imageType, "Achievement", StringComparison.Ordinal)
-                        && !string.Equals(imageType, "EventChecklist", StringComparison.Ordinal))
-                    {
-                        title = string.Empty;
-                    }
-                }
-
-                if (string.IsNullOrEmpty(title))
-                {
-                    title = NormalizeForSpeech(ReadLabelText(galleryImage, "itemNameLabel"));
-                }
-
-                if (string.IsNullOrEmpty(description))
-                {
-                    description = NormalizeForSpeech(ReadLabelText(galleryImage, "itemDescriptionLabel"));
-                }
-
-                List<string> parts = new List<string>();
-                AddNormalizedPart(parts, title);
-                AddNormalizedPart(parts, description);
-                return JoinSpeechParts(parts);
-            }
-            catch
-            {
-
-                return string.Empty;
-            }
-        }
-
-        private static bool IsGalleryImageDataAvailable(object galleryImageData)
-        {
-            if (galleryImageData == null)
-            {
-                return false;
-            }
-
-            try
-            {
-                return Traverse.Create(galleryImageData).Method("IsAvailable").GetValue<bool>();
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        private static string BuildLockedGalleryPlaceholderSpeech(object galleryImage)
-        {
-            List<string> parts = new List<string>();
-            AddNormalizedPart(parts, ReadLabelText(galleryImage, "itemNameLabel"));
-            AddNormalizedPart(parts, ReadLabelText(galleryImage, "itemDescriptionLabel"));
-
-            string placeholder = string.Empty;
-            if (Plugin.GalleryDescriptions != null)
-            {
-                placeholder = Plugin.GalleryDescriptions.GetDescription("placeholder_ui");
-            }
-
-            if (string.IsNullOrEmpty(placeholder))
-            {
-                placeholder = "Small green square with white x_x text.";
-            }
-
-            if (parts.Count == 0)
-            {
-                parts.Add("Locked");
-            }
-
-            AddNormalizedPart(parts, placeholder);
-            return JoinSpeechParts(parts);
-        }
-
-        private static string GetGalleryImageSpriteName(object galleryImage)
-        {
-            if (galleryImage == null)
-            {
-                return string.Empty;
-            }
-
-            string methodSprite = GetGalleryImageSpriteNameFromMethod(galleryImage, "GetSprite");
-            if (!string.IsNullOrEmpty(methodSprite))
-            {
-                return methodSprite;
-            }
-
-            string[] fieldNames = new[]
-            {
-                "thumbnailSprite",
-                "thumbnailSprite2",
-                "thumbnailSprite3",
-                "thumbnailSprite4",
-                "thumbnailSprite5",
-                "thumbnailSprite6"
-            };
-
-            for (int i = 0; i < fieldNames.Length; i++)
-            {
-                string fieldSprite = GetGalleryImageSpriteNameFromUiField(galleryImage, fieldNames[i]);
-                if (!string.IsNullOrEmpty(fieldSprite))
-                {
-                    return fieldSprite;
-                }
-            }
-
-            string[] methodNames = new[] { "GetSprite2", "GetSprite3", "GetSprite4", "GetSprite5", "GetSprite6" };
-            for (int i = 0; i < methodNames.Length; i++)
-            {
-                string extraMethodSprite = GetGalleryImageSpriteNameFromMethod(galleryImage, methodNames[i]);
-                if (!string.IsNullOrEmpty(extraMethodSprite))
-                {
-                    return extraMethodSprite;
-                }
-            }
-
-            return string.Empty;
-        }
-
-        private static string BuildAchievementGalleryEntrySpeech(object galleryImage)
-        {
-            if (galleryImage == null)
-            {
-                return string.Empty;
-            }
-
-            object galleryImageData = Traverse.Create(galleryImage).Method("GetCurrentGalleryImageData").GetValue();
-            if (galleryImageData == null)
-            {
-                return string.Empty;
-            }
-
-            string id = NormalizeForSpeech(Traverse.Create(galleryImageData).Method("GetId").GetValue() as string);
-            if (string.IsNullOrEmpty(id))
-            {
-                return string.Empty;
-            }
-
-            string spriteName = GetGalleryImageSpriteName(galleryImage);
-            string spriteSpecificId = BuildGalleryVariantKey(id, spriteName);
-
-            string title = NormalizeForSpeech(ReadLabelText(galleryImage, "itemNameLabel"));
-            string description = NormalizeForSpeech(ReadLabelText(galleryImage, "itemDescriptionLabel"));
-            string manualTitle = GetManualGalleryTitle(spriteSpecificId, id, spriteName);
-            string manualDescription = GetManualGalleryDescription(spriteSpecificId, id, spriteName);
-            string manualSpeech = GetManualGallerySpeech(spriteSpecificId, id, spriteName);
-
-            if (!string.IsNullOrEmpty(manualSpeech))
-            {
-                return manualSpeech;
-            }
-
-            if (!string.IsNullOrEmpty(manualTitle))
-            {
-                title = manualTitle;
-            }
-
-            List<string> parts = new List<string>();
-            AddNormalizedPart(parts, title);
-            AddNormalizedPart(parts, description);
-            AddNormalizedPart(parts, manualDescription);
-            return JoinSpeechParts(parts);
+            string key = BuildGalleryVariantKey(id, spriteName);
+            string text = GetManualGallerySpeech(key, id, spriteName);
+            if (string.IsNullOrEmpty(text)) text = GetLayeredManualGalleryDescription(id);
+            return string.IsNullOrEmpty(text) ? GetManualGalleryDescription(key, id, spriteName) : text;
         }
 
         private static string GetManualGallerySpeech(string spriteSpecificId, string id, string spriteName)
@@ -3025,22 +2475,6 @@ namespace RoadtripAccessibilityProbe
             AddNormalizedPart(parts, layerDescription);
         }
 
-        private static string GetManualGalleryTitle(string spriteSpecificId, string id, string spriteName)
-        {
-            if (Plugin.GalleryDescriptions == null)
-            {
-                return string.Empty;
-            }
-
-            string achievementAlias = BuildAchievementSpriteAlias(id, spriteName);
-            if (IsGalleryPlaceholderSprite(spriteName))
-            {
-                return NormalizeForSpeech(Plugin.GalleryDescriptions.GetTitle(spriteSpecificId, achievementAlias, spriteName));
-            }
-
-            return NormalizeForSpeech(Plugin.GalleryDescriptions.GetTitle(spriteSpecificId, achievementAlias, id, spriteName));
-        }
-
         private static string GetManualGalleryDescription(string spriteSpecificId, string id, string spriteName)
         {
             if (Plugin.GalleryDescriptions == null)
@@ -3085,42 +2519,6 @@ namespace RoadtripAccessibilityProbe
             return string.Equals(spriteName, "placeholder_ui", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(spriteName, "achievement_hidden", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(spriteName, "background_transparentpixel", StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static bool IsAchievementsLayout(object currentLayout)
-        {
-            return currentLayout != null
-                && string.Equals(
-                    NormalizeForSpeech(Traverse.Create(currentLayout).Field("artLayoutType").GetValue()?.ToString()),
-                    "Layout_Achievements",
-                    StringComparison.Ordinal);
-        }
-
-        private static string GetGalleryImageSpriteNameFromMethod(object galleryImage, string methodName)
-        {
-            try
-            {
-                object spriteObject = Traverse.Create(galleryImage).Method(methodName).GetValue();
-                Sprite sprite = spriteObject as Sprite;
-                return NormalizeForSpeech(sprite != null ? sprite.name : string.Empty);
-            }
-            catch
-            {
-                return string.Empty;
-            }
-        }
-
-        private static string GetGalleryImageSpriteNameFromUiField(object galleryImage, string fieldName)
-        {
-            object spriteField = Traverse.Create(galleryImage).Field(fieldName).GetValue();
-            if (spriteField == null)
-            {
-                return string.Empty;
-            }
-
-            object spriteObject = Traverse.Create(spriteField).Property("sprite2D").GetValue();
-            Sprite sprite = spriteObject as Sprite;
-            return NormalizeForSpeech(sprite != null ? sprite.name : string.Empty);
         }
 
         internal static string JoinSpeechParts(IEnumerable<string> parts)
@@ -3175,133 +2573,6 @@ namespace RoadtripAccessibilityProbe
             return id + "|" + spriteName;
         }
 
-        private static string BuildGalleryDataTitle(object galleryImageData, string imageType)
-        {
-            if (galleryImageData == null)
-            {
-                return string.Empty;
-            }
-
-            object generalManager = GetSingletonInstance("GeneralManager");
-            object textManager = generalManager != null ? Traverse.Create(generalManager).Field("textManager").GetValue() : null;
-            if (textManager == null)
-            {
-                return string.Empty;
-            }
-
-            string id = NormalizeForSpeech(Traverse.Create(galleryImageData).Method("GetId").GetValue() as string);
-            if (string.Equals(imageType, "Character", StringComparison.Ordinal))
-            {
-                string characterName = NormalizeForSpeech(Traverse.Create(galleryImageData).Method("GetCharacterName").GetValue() as string);
-                if (!string.IsNullOrEmpty(characterName))
-                {
-                    return NormalizeForSpeech(Traverse.Create(textManager).Method("GetGalleryCharacterImageText", characterName).GetValue() as string);
-                }
-            }
-
-            if (string.IsNullOrEmpty(id))
-            {
-                return string.Empty;
-            }
-
-            return NormalizeForSpeech(Traverse.Create(textManager).Method("GetGalleryImageText", id).GetValue() as string);
-        }
-
-        private static void BuildCustomFocusGalleryText(object galleryImage, object galleryImageData, object textManager, object database, string imageType, string id, out string title, out string description)
-        {
-            title = string.Empty;
-            description = string.Empty;
-
-            switch (imageType)
-            {
-                case "SpecialStuff":
-                    InvokeFocusText(textManager, "GetFocusSpecialStuffText", id, out title, out description);
-                    return;
-                case "Item":
-                    BuildItemFocusGalleryText(galleryImage, textManager, database, out title, out description);
-                    return;
-                case "Location":
-                    BuildLocationFocusGalleryText(galleryImage, textManager, database, out title, out description);
-                    return;
-                case "CharacterIcon":
-                    string path = NormalizeForSpeech(Traverse.Create(galleryImageData).Method("GetPath").GetValue() as string);
-                    path = path.Replace("icon_npc_", string.Empty);
-                    path = path.Replace("icon_pc_", string.Empty);
-                    title = NormalizeForSpeech(Traverse.Create(textManager).Method("GetGalleryCharacterImageText", path).GetValue() as string);
-                    return;
-                default:
-                    InvokeFocusText(textManager, "GetFocusText", id, out title, out description);
-                    return;
-            }
-        }
-
-        private static void BuildItemFocusGalleryText(object galleryImage, object textManager, object database, out string title, out string description)
-        {
-            title = string.Empty;
-            description = string.Empty;
-            object sprite = Traverse.Create(galleryImage).Method("GetSprite").GetValue();
-            string spriteName = NormalizeForSpeech(Traverse.Create(sprite).Property("name").GetValue() as string);
-            if (database == null || string.IsNullOrEmpty(spriteName))
-            {
-                return;
-            }
-
-            object items = Traverse.Create(database).Method("GetItems").GetValue();
-            object itemProfile = items != null ? Traverse.Create(items).Method("GetItemFromSpriteName", spriteName).GetValue() : null;
-            string profileId = NormalizeForSpeech(Traverse.Create(itemProfile).Field("id").GetValue() as string);
-            if (string.IsNullOrEmpty(profileId))
-            {
-                return;
-            }
-
-            InvokeFocusText(textManager, "GetFocusItemText", profileId, out title, out description);
-        }
-
-        private static void BuildLocationFocusGalleryText(object galleryImage, object textManager, object database, out string title, out string description)
-        {
-            title = string.Empty;
-            description = string.Empty;
-            object sprite = Traverse.Create(galleryImage).Method("GetSprite").GetValue();
-            string spriteName = NormalizeForSpeech(Traverse.Create(sprite).Property("name").GetValue() as string);
-            if (database == null || string.IsNullOrEmpty(spriteName))
-            {
-                return;
-            }
-
-            object roadmapLocations = Traverse.Create(database).Method("GetRoadmapLocations").GetValue();
-            object locationProfile = roadmapLocations != null ? Traverse.Create(roadmapLocations).Method("GetLocationFromSprite", spriteName).GetValue() : null;
-            object rawId = locationProfile != null ? Traverse.Create(locationProfile).Field("id").GetValue() : null;
-            string profileId = NormalizeForSpeech(rawId?.ToString());
-            if (string.IsNullOrEmpty(profileId))
-            {
-                return;
-            }
-
-            InvokeFocusText(textManager, "GetFocusLocationText", profileId, out title, out description);
-        }
-
-        private static string BuildStandardFocusGalleryText(object galleryImageData, object textManager, string imageType, string id)
-        {
-            if (string.Equals(imageType, "Character", StringComparison.Ordinal))
-            {
-                string characterName = NormalizeForSpeech(Traverse.Create(galleryImageData).Method("GetCharacterName").GetValue() as string);
-                if (!string.IsNullOrEmpty(characterName))
-                {
-                    return NormalizeForSpeech(Traverse.Create(textManager).Method("GetGalleryCharacterImageText", characterName).GetValue() as string);
-                }
-            }
-
-            return NormalizeForSpeech(Traverse.Create(textManager).Method("GetGalleryImageText", id).GetValue() as string);
-        }
-
-        private static void InvokeFocusText(object textManager, string methodName, string id, out string title, out string description)
-        {
-            object[] args = { id, null, null };
-            Traverse.Create(textManager).Method(methodName, args).GetValue();
-            title = NormalizeForSpeech(args[1] as string);
-            description = NormalizeForSpeech(args[2] as string);
-        }
-
         private static object GetSingletonInstance(string typeName)
         {
             Type type = AccessTools.TypeByName(typeName);
@@ -3317,29 +2588,6 @@ namespace RoadtripAccessibilityProbe
             }
 
             return Traverse.Create(type).Field("Instance").GetValue();
-        }
-
-        private static string BuildGalleryPageNavigationSpeech(GameObject gameObject)
-        {
-            object pageNavigation = FindComponentInParents(gameObject, "GalleryPageNavigation");
-            if (pageNavigation == null)
-            {
-                return string.Empty;
-            }
-
-            GameObject nextButton = GetGameObjectField(pageNavigation, "pageDownButton");
-            if (gameObject == nextButton)
-            {
-                return Plugin.Localization.Get("MOD_GALLERY_NEXT_PAGE");
-            }
-
-            GameObject previousButton = GetGameObjectField(pageNavigation, "pageUpButton");
-            if (gameObject == previousButton)
-            {
-                return Plugin.Localization.Get("MOD_GALLERY_PREV_PAGE");
-            }
-
-            return string.Empty;
         }
 
         private static string BuildStickerPageNavigationSpeech(GameObject gameObject)
@@ -3363,26 +2611,6 @@ namespace RoadtripAccessibilityProbe
             }
 
             return string.Empty;
-        }
-
-        private static string GetGalleryTabSpeech(string tabType)
-        {
-            if (string.IsNullOrEmpty(tabType))
-            {
-                return string.Empty;
-            }
-
-            return Plugin.Localization.Get("MOD_GALLERY_TAB_" + tabType);
-        }
-
-        private static string GetStickerTabSpeech(string tabType)
-        {
-            if (string.IsNullOrEmpty(tabType))
-            {
-                return string.Empty;
-            }
-
-            return Plugin.Localization.Get("MOD_STICKERS_TAB_" + tabType);
         }
 
         private static string BuildInfoManualFocusSpeech(GameObject gameObject)
