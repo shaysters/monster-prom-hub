@@ -2,7 +2,7 @@
 
 Monster Prom Hub is one mod that makes all four Monster Prom games by Beautiful Glitch playable with a screen reader: Monster Prom (with its DLC and the demo), Monster Prom 2: Monster Camp, Monster Prom 3: Monster Roadtrip and Monster Prom 4: Monster Con. It works out which game it's in, and the main keys are the same in all four.
 
-It reads menus, dialogue and choices, stats and their changes, turns, shops, tables and campfire seats, the online code when you host a match, and much more in each game. It works with NVDA, JAWS and other Windows screen readers, and falls back to Windows' built-in voices if no screen reader is running. If your screen reader has a braille display connected, everything the mod reads goes to braille too.
+It reads menus, dialogue and choices, stats and their changes, turns, shops, tables and campfire seats, the online code when you host a match, and much more in each game. It also describes the pictures: gallery pictures, endings, characters, backgrounds, items and drinks. It works with NVDA, JAWS and other Windows screen readers, and falls back to Windows' built-in voices if no screen reader is running. If your screen reader has a braille display connected, everything the mod reads goes to braille too.
 
 Monster Prom Hub replaces the four separate mods: Monster Prom Accessibility, Monster Camp Accessibility, Monster Roadtrip Accessibility and Monster Con Accessibility.
 
@@ -69,13 +69,14 @@ If you used the old Monster Prom mod's settings file, your speech output and spe
 
 ## Keys
 
-g, t, o and m work the same in all four games. None of the four games uses them, so they never trigger something in the game as well. Some games keep the keys their old mod used, where the game doesn't use them itself. Where a key has no controller button, the Controller column says "None".
+g, t, o, i and m work the same in all four games. None of the four games uses them, so they never trigger something in the game as well. Some games keep the keys their old mod used, where the game doesn't use them itself. Where a key has no controller button, the Controller column says "None".
 
 | Keyboard | Controller | Where | What it does |
 |---|---|---|---|
 | g | Left stick click | All games | Repeat the last thing the mod said. In Monster Roadtrip it repeats the last line of dialogue. |
 | t | Right stick click | All games | Read the current player's stats. |
 | o | None | All games | In an online lobby, read the online code again. |
+| i | None | All games | Describe the pictures on screen now: the place, and who is there and how they look. With a gallery picture open, it describes that picture. In Monster Roadtrip's Sticker Studio, it describes your whole design. |
 | m | None | All games | Open or close the mod's settings. |
 | r | Left bumper | Monster Prom | Repeat the last thing the mod said. |
 | e | None | Monster Prom | Read the current player's stats. |
@@ -95,8 +96,28 @@ Notes:
 - When you host an online match, the online code is read digit by digit.
 - Tables and campfire spots say who is sitting there and how many seats are free, for example "Table 2: Vera, Liam, Shopkeeper. 1 seat free."
 - Stat changes are read as they happen, for example "Blue Charm plus 3."
+- In the galleries, each picture is described when you move to it, and again in full when you open it. If a picture has variations, the variation button says only what changed.
 - In Monster Roadtrip, some gallery pictures are unlocked in the Meta-Shop.
 - In Monster Con, the schedule screen reads a short summary of the current and next stop.
+
+### The Sticker Studio in Monster Roadtrip
+
+The Sticker Studio is on the title menu. You pick a background and a shape, then put stickers on it and save the result as a picture. The mod describes each background and sticker, and says where a sticker is, how big it is, how it's turned, and which stickers it covers or sits behind.
+
+These are the game's own keys, apart from i:
+
+| Keyboard | What it does |
+|---|---|
+| Up and down arrows | Move through the tools: Move, Rotate, Scale, Front, Back, Mirror and Delete. Right arrow goes to Add Sticker, and from there to Done. |
+| Enter | Use the tool. In Move, Rotate or Scale, keep the change. |
+| Arrow keys | In Move, move the sticker. In Rotate and Scale, turn it or change its size. |
+| Hold right shift | Bigger steps. |
+| Hold left shift | Smaller steps. |
+| Escape | In Move, Rotate or Scale, undo the change. |
+| Tab | Go to the next sticker. Right shift and Tab goes to the previous one. |
+| i | Describe the whole design, from the back to the front. |
+
+When you save a design, the mod also saves its description as a text file with the same name, next to the picture in `UserData\StickerCreations` in the game folder. My Designs reads it back later.
 
 ## Settings
 
@@ -110,16 +131,17 @@ Press **m** in any of the games to open the mod's settings. Up and Down move thr
 
 These files are plain text, so you can edit or translate them. They're in `BepInEx\plugins\MonsterPromHub\Games` in the game folder:
 
-- `MonsterRoadtrip\GalleryDescriptions.txt`: Monster Roadtrip's gallery picture descriptions.
+- `MonsterProm\Pictures.txt`, `MonsterCamp\Pictures.txt`, `MonsterRoadtrip\Pictures.txt` and `MonsterCon\Pictures.txt`: the picture descriptions. Each line is the picture's name in the game, ` = `, and the description.
+- `Moods.txt`, one folder up, in `MonsterPromHub`: the words for the characters' expressions, shared by all four games.
+- `MonsterRoadtrip\GalleryDescriptions.txt`: more of Monster Roadtrip's gallery picture descriptions.
 - `MonsterRoadtrip\Localization\English.txt`: many of the phrases the mod adds in Monster Roadtrip.
 - `MonsterCamp\Localization\English.lang`: the phrases the mod adds in Monster Camp. To translate them, copy it to `<Language>.lang` in the same folder; each line is `key=value`. Monster Camp's own text follows the game's language.
 
 ## Known limitations
 
-- Monster Prom: in the gallery, Monstersonas and More Art read the caption text the game has, such as character and artist lines, not full descriptions of the pictures. Endings and Polaroids just say "Gallery image selected", because the game has no text for them. Thumbnails may be read as "Art" followed by a number, which is the game's own label. Slider values in the settings menu aren't read, because the game doesn't make them available.
-- Monster Camp: gallery images don't have descriptions yet.
-- Monster Roadtrip: the Sticker Studio isn't accessible. The gallery descriptions were written by AI and may not be completely accurate.
-- Monster Con: the schedule screen only has the short summary above. Pepper markers on date choices are only shown as pictures, so the mod can't read them yet. Gallery pictures don't have descriptions. The in-game manual text included with the mod was written by AI and may not be completely accurate.
+- All games: the picture descriptions were written by AI and may not be completely accurate. If one is wrong, please report it. Pictures from Monster Prom's player-made mods have no descriptions.
+- Monster Prom: slider values in the settings menu aren't read, because the game doesn't make them available.
+- Monster Con: the schedule screen only has the short summary above. Pepper markers on date choices are only shown as pictures, so the mod can't read them yet. The in-game manual text included with the mod was written by AI and may not be completely accurate.
 
 ## Troubleshooting
 

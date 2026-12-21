@@ -2,6 +2,26 @@
 
 All notable changes to Monster Prom Hub. Newest first.
 
+## Unreleased
+
+### Added
+
+- Picture descriptions in all four games: gallery pictures, endings, Polaroids, comics, credits, concept art and fan art, characters and their expressions, backgrounds, items and drinks.
+- i describes the pictures on screen now, in all four games. With a gallery picture open, it describes that picture.
+- The galleries of Monster Prom, Monster Camp and Monster Con say what each picture shows, whether it's new or locked, and how many are unlocked on the page. The event checklists and statistics are read too.
+- Monster Roadtrip: the Sticker Studio is accessible. Backgrounds and stickers are described, and moving, turning, resizing and layering say where each sticker ends up. Saved designs keep their description.
+- The descriptions are in text files that can be edited or translated.
+
+### Changed
+
+- Opening a picture reads its full description, and the variation button says only what changed.
+- Monster Roadtrip: the trinkets in the gallery have new descriptions. The old ones described the wrong pictures.
+
+### Fixed
+
+- Monster Roadtrip: moving between pictures in the gallery was silent.
+- Monster Roadtrip: a picture's description is no longer cut off by "Close" when it opens.
+
 ## 2.0.0
 
 The four Monster Prom mods are now one mod, Monster Prom Hub. Everything each of them read is still read. The version number carries on from the four mods' 1.x versions, so their installers see Monster Prom Hub as an update.
