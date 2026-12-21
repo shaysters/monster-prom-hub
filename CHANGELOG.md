@@ -11,7 +11,7 @@ Pictures are now described by themselves while you play, so you rarely need the 
 - All games and demos: new places, characters, endings and story pictures are described when they appear, after the game's own words. Each is described once per playthrough.
 - All games and demos: characters' expressions are read when they change, for example "Zoe: laughing."
 - All games and demos: items, places, characters and quiz pictures are described when you move to them, as the gallery pictures already were.
-- A setting for how much is described while playing: everything, everything but expressions, or only when you press i.
+- A setting to turn off the descriptions while playing, or only the expressions. Press m and go to "Picture descriptions while playing". i still works when they're off.
 - About 650 new picture descriptions, including the title screens, the opening scenes, Monster Con's comics, Monster Roadtrip's destinations and passengers, the shops, and the maps of Monster Prom and Monster Con.
 
 ### Changed

@@ -133,7 +133,7 @@ Press **m** in any of the games to open the mod's settings. Up and Down move thr
 
 - **Speech output**: Automatic (the default) uses your screen reader if one is running, otherwise Windows speech. You can also pick one, such as NVDA, JAWS, SAPI or OneCore. Outputs that can't start right now, like a screen reader that isn't running, are skipped.
 - **Windows speech speed**: from -10 to 10, with 0 as the default. This only changes Windows speech, not your screen reader's speed.
-- **Picture descriptions while playing**: everything (the default); places, characters and items without expressions; or only when you press i. The galleries and the Sticker Studio are always described.
+- **Picture descriptions while playing**: on, with expressions (the default); on, without expressions; or off. When it's off, i still describes the pictures. The galleries and the Sticker Studio are always described.
 - **Announce updates** (on by default): when a newer version of the mod is out, say so on the title screen. When it's off, the mod doesn't check for updates at all.
 
 ## Changing what the mod says

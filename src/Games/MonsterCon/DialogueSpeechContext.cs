@@ -45,7 +45,7 @@ namespace MonsterConAccessibilityMod
             _speaker = string.Empty;
             _line = string.Empty;
 #if CON_DEMO
-            if (!string.IsNullOrEmpty(_picture))
+            if (!string.IsNullOrEmpty(_picture) && MonsterPromHub.Hub.PicturesWhilePlaying)
             {
                 return speaker + ": " + cleanLine + " " + _picture;
             }

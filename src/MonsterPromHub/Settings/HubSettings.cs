@@ -10,7 +10,7 @@ namespace MonsterPromHub.Settings
     {
         Everything,
         NoExpressions,
-        KeyOnly,
+        Off,
     }
 
     // The hub's settings, changed in the settings list (m) and saved quietly to

@@ -89,6 +89,12 @@ namespace MonsterPromHub
         private static string _scene;
         private static float _sceneAt;
 
+        // False when the player has turned off the descriptions that come without pressing i.
+        public static bool PicturesWhilePlaying
+        {
+            get { return Settings.HubSettings.Pictures != Settings.PictureSpeech.Off; }
+        }
+
         // A picture's description, after whatever is being said. It isn't "the last line", so
         // repeating gives the game's own words.
         internal static void SpeakAfter(string text, bool isScene)

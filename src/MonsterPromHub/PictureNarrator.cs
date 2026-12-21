@@ -67,7 +67,7 @@ namespace MonsterPromHub
             }
 
             _nextLook = now + LookEvery;
-            if (Settings.HubSettings.Pictures == Settings.PictureSpeech.KeyOnly || Hub.SettingsOpen || !Hub.GameWindowInFront())
+            if (!Hub.PicturesWhilePlaying || Hub.SettingsOpen || !Hub.GameWindowInFront())
             {
                 return;
             }

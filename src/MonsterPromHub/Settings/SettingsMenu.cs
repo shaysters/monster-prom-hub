@@ -160,11 +160,11 @@ namespace MonsterPromHub
             switch (Settings.HubSettings.Pictures)
             {
                 case Settings.PictureSpeech.Everything:
-                    return "Picture descriptions while playing: places, characters, items and expressions.";
+                    return "Picture descriptions while playing: on, with expressions.";
                 case Settings.PictureSpeech.NoExpressions:
-                    return "Picture descriptions while playing: places, characters and items, without expressions.";
+                    return "Picture descriptions while playing: on, without expressions.";
                 default:
-                    return "Picture descriptions while playing: only when you press i.";
+                    return "Picture descriptions while playing: off. Press i to hear them.";
             }
         }
 
