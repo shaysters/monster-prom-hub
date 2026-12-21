@@ -194,6 +194,12 @@ namespace GameMod.Toolkit.Hooks
         {
             var name = go.name ?? string.Empty;
 
+            var gallery = GalleryHooks.Describe(go);
+            if (gallery.Length > 0)
+            {
+                return gallery;
+            }
+
             if (go.GetComponent<MonsterCamp.MetaShopItemButton>() != null)
             {
                 return string.Empty;

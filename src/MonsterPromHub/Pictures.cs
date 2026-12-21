@@ -43,6 +43,16 @@ namespace MonsterPromHub
         // What one picture shows, e.g. "Vera, a green gorgon ... Angry." Empty when unknown.
         public static string Describe(string pictureName)
         {
+            string mood;
+            string text = Split(pictureName, out mood);
+            return text.Length > 0 ? Join(text, Sentence(mood)) : text;
+        }
+
+        // The description without the expression, and the expression apart (null when the
+        // picture isn't one of several expressions).
+        internal static string Split(string pictureName, out string mood)
+        {
+            mood = null;
             string name = Clean(pictureName);
             if (name.Length == 0)
             {
@@ -55,6 +65,13 @@ namespace MonsterPromHub
                 return text;
             }
 
+            Match layer = MoodLayer.Match(name);
+            if (layer.Success)
+            {
+                mood = Mood(layer.Groups[2].Value);
+                return string.Empty;
+            }
+
             foreach (Regex form in new[] { FullMood, BenchMood, VersionInName })
             {
                 Match m = form.Match(name);
@@ -63,7 +80,8 @@ namespace MonsterPromHub
                     text = Find(m.Groups[1].Value);
                     if (text.Length > 0)
                     {
-                        return Join(text, Sentence(Mood(m.Groups[2].Value)));
+                        mood = Mood(m.Groups[2].Value);
+                        return text;
                     }
                 }
             }
@@ -313,7 +331,7 @@ namespace MonsterPromHub
             return map;
         }
 
-        private static string Sentence(string words)
+        internal static string Sentence(string words)
         {
             return string.IsNullOrEmpty(words) ? string.Empty : char.ToUpperInvariant(words[0]) + words.Substring(1) + ".";
         }
@@ -424,17 +442,40 @@ namespace MonsterPromHub
 
         public string Changed(IList<string> names)
         {
+            var known = new List<string>();
+            string mood;
+            foreach (string name in _last)
+            {
+                known.Add(Pictures.Split(name, out mood));
+            }
+
             var fresh = new List<string>();
             foreach (string name in names)
             {
-                if (!_last.Contains(name))
+                if (_last.Contains(name))
                 {
-                    fresh.Add(name);
+                    continue;
+                }
+
+                // The same character with another face: only the face is news.
+                string text = Pictures.Split(name, out mood);
+                if (mood != null && (text.Length == 0 || known.Contains(text)))
+                {
+                    text = Pictures.Sentence(mood.Length > 0 ? mood : "neutral expression");
+                }
+                else
+                {
+                    text = Pictures.Describe(name);
+                }
+
+                if (text.Length > 0 && !fresh.Contains(text))
+                {
+                    fresh.Add(text);
                 }
             }
 
             _last = new List<string>(names);
-            return Pictures.Describe(fresh);
+            return string.Join(" ", fresh.ToArray());
         }
     }
 }

@@ -41,6 +41,7 @@ namespace GameMod.Toolkit
 
             _speech.Initialize();
             _hooks.Install(build);
+            Hooks.GalleryHooks.Initialize();
 
             _log.Info(
                 "SPEECH",
