@@ -5,7 +5,7 @@ using MonsterPromHub.Input;
 namespace MonsterPromHub
 {
     // The hub's settings list, opened and closed with m. Up and Down move, Left and Right
-    // change, Enter or Space change forward, Home and End jump, r repeats, Escape or m close.
+    // change, Enter or Space change forward, Home and End jump, g or r repeats, Escape or m close.
     // On a controller: d-pad to move and change, A to change, B to close.
     // The game's own input is paused while it's open.
     internal static class SettingsMenu

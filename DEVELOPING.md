@@ -6,7 +6,7 @@ One BepInEx 5 plugin (32-bit) for the four Monster Prom games. The hub itself is
 
 | Path | What it is |
 |---|---|
-| `src/MonsterPromHub` | The hub, `MonsterPromHub.dll`: the BepInEx plugin, game detection, speech (Prism), the keys r, t, c and m, the settings list, the update check, and the check for the old separate mods. |
+| `src/MonsterPromHub` | The hub, `MonsterPromHub.dll`: the BepInEx plugin, game detection, speech (Prism), the keys g, t, o and m, the text-field check, the settings list, the update check, and the check for the old separate mods. |
 | `src/Games/MonsterProm` | Monster Prom (base game, DLC, demo): `MonsterPromHub.MonsterProm.dll`. |
 | `src/Games/MonsterCamp` | Monster Camp: `MonsterPromHub.MonsterCamp.dll`. Ran on MelonLoader before the hub. |
 | `src/Games/MonsterRoadtrip` | Monster Roadtrip: `MonsterPromHub.MonsterRoadtrip.dll`. |
@@ -34,7 +34,9 @@ MonsterPromHub/
 - The hub targets .NET 3.5 and uses only Unity APIs that exist from Unity 2017.4 (Monster Prom) to 2022.3 (Monster Con). Keys come straight from Windows (`GetAsyncKeyState`) and XInput, because Unity's `Input` class is in `UnityEngine.InputModule` in 2017 and `UnityEngine.InputLegacyModule` from 2019.
 - Each module targets what its game's Mono runs, and compiles against its own game's `Assembly-CSharp.dll`. Monster Prom's old Mono can't `[DllImport]` `prism.dll`, so the hub binds Prism's exports with `GetProcAddress`; modules never touch Prism and call `Hub.Speak`.
 - The hub runs on a hidden object of its own, because some of these games stop updating BepInEx's manager object. Monster Con's module also calls `Hub.Tick()` from a game patch; a second call in a frame does nothing.
-- A module's `IsPressed` adds the keys that game kept from before the hub (Monster Prom's e and left bumper, Roadtrip's g), and Unity's or Rewired's view of the stick clicks for controllers that aren't XInput pads. Each module keeps its own rules for what Repeat repeats.
+- The hub's keys (g, t, o, m) were chosen because none of the four games binds them in normal play: checked against each game's direct `Input.GetKey` reads, its Unity input axes, and for Monster Roadtrip and Monster Con the Rewired keyboard and controller maps (dumped at runtime). The games use r (Roadtrip: Prank Dares), c (Camp, Roadtrip, Con: next subsection), e, q, z, f, h, Tab, 1-4 and w/a/s/d.
+- A module's `IsPressed` adds the old keys where its game leaves them free (Monster Prom's r, e, c and left bumper; r in Camp and Con) and stick clicks the hub's XInput read can't see: Rewired pads by button name (`Hub.RewiredStickClick`) in Roadtrip and Con, and Unity buttons 8/9 (Xbox) or 10/11 (PlayStation) by pad name in Monster Prom and Camp. Unity's 8/9 on a PlayStation pad are Create and Options, and Options pauses Roadtrip and Con.
+- While a text field has focus (NGUI `UICamera.inputHasFocus`, or a focused Unity UI or TextMesh Pro input field), the hub ignores its letter keys and the module's `IsPressed`.
 - While the settings list is open, the hub switches off Rewired's keyboard and joysticks and NGUI's `UICamera` keyboard and controller input by reflection (all four games use both), and puts them back when the list closes.
 
 ## Building

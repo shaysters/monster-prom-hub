@@ -69,25 +69,38 @@ If you used the old Monster Prom mod's settings file, your speech output and spe
 
 ## Keys
 
-These keys work the same in all four games.
+These keys work the same in all four games. None of the four games uses them, so they never trigger something in the game as well.
 
 | Keyboard | Controller | What it does |
 |---|---|---|
-| r | Left stick click | Repeat the last thing the mod said. In Monster Roadtrip it repeats the last line of dialogue. |
+| g | Left stick click | Repeat the last thing the mod said. In Monster Roadtrip it repeats the last line of dialogue. |
 | t | Right stick click | Read the current player's stats. |
-| c | None | In an online lobby, read the online code again. |
+| o | None | In an online lobby, read the online code again. |
 | m | None | Open or close the mod's settings. |
 
-Some games keep a few extra keys:
+While you're typing in a text field, such as a name or pronouns, these letters just type and the mod ignores them.
+
+The stick clicks work on Xbox and PlayStation controllers, including the DualSense, with or without Steam Input.
+
+Some games keep the keys their old mod used, where the game doesn't use them itself:
 
 | Game | Keyboard | Controller | What it does |
 |---|---|---|---|
-| Monster Prom | e | None | Read the current player's stats (the old key; t does the same). |
-| Monster Prom | None | Left bumper | Repeat the last thing the mod said (the old button). |
-| Monster Roadtrip | g | None | Repeat (the old key; r does the same). |
-| Monster Roadtrip | e | Left bumper | Open or check the destination guide (a game key the mod reads). |
-| Monster Roadtrip | Hold q | Right trigger | Check your Prank Dollarz (a game key the mod reads). |
-| Monster Roadtrip | 1, 2, 3, 4 | Right bumper | Check your current Prank Dares (a game key the mod reads). On a controller, move through them with the right stick. |
+| Monster Prom | r | Left bumper | Repeat the last thing the mod said. |
+| Monster Prom | e | None | Read the current player's stats. |
+| Monster Prom | c | None | Read the online code again. |
+| Monster Camp | r | None | Repeat the last thing the mod said. |
+| Monster Con | r | None | Repeat the last thing the mod said. |
+
+Monster Roadtrip has no extra keys: the game itself uses r and c. Monster Camp and Monster Con use c themselves, so the online code moved to o in every game.
+
+In Monster Roadtrip, the mod also reads what these game keys show:
+
+| Keyboard | Controller | What it shows |
+|---|---|---|
+| e | X or left bumper | The destination guide. |
+| Hold q | Hold right trigger | Your Prank Dollarz. |
+| r | Y or right bumper | Your current Prank Dares. On a controller, move through them with the right stick. |
 
 Notes:
 
@@ -101,7 +114,7 @@ Notes:
 
 ## Settings
 
-Press m in any of the games to open the mod's settings. Up and Down move through the list, Left and Right change a setting, and Enter or Space change it too. Home and End jump to the first and last setting, r repeats the current one, and Escape or m close the list. On a controller, use the d-pad, A to change and B to close. The game's own controls are paused while the list is open. Settings are saved by themselves, and each game keeps its own.
+Press m in any of the games to open the mod's settings. Up and Down move through the list, Left and Right change a setting, and Enter or Space change it too. Home and End jump to the first and last setting, g or r repeats the current one, and Escape or m close the list. On a controller, use the d-pad, A to change, the left stick click to repeat and B to close. The game's own controls are paused while the list is open. Settings are saved by themselves, and each game keeps its own.
 
 - **Speech output**: Automatic (the default) uses your screen reader if one is running, otherwise Windows speech. You can also pick one, such as NVDA, JAWS, SAPI or OneCore. Outputs that can't start right now, like a screen reader that isn't running, are skipped.
 - **Windows speech speed**: from -10 to 10, with 0 as the default. This only changes Windows speech, not your screen reader's speed.

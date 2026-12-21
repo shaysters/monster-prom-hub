@@ -73,10 +73,22 @@ namespace MonsterPromHub
             }
 
             // Read every key every frame, so a press is never counted twice or missed.
+            // g repeats, t reads stats, o reads the online code, m opens the settings. None of
+            // the four games uses these keys (r and c were taken in some of them).
             bool m = RawInput.KeyPressed(RawInput.VK_M);
-            bool r = RawInput.KeyPressed(RawInput.VK_R) | RawInput.PadPressed(RawInput.PAD_LEFT_THUMB);
-            bool t = RawInput.KeyPressed(RawInput.VK_T) | RawInput.PadPressed(RawInput.PAD_RIGHT_THUMB);
-            bool c = RawInput.KeyPressed(RawInput.VK_C);
+            bool g = RawInput.KeyPressed(RawInput.VK_G);
+            bool t = RawInput.KeyPressed(RawInput.VK_T);
+            bool o = RawInput.KeyPressed(RawInput.VK_O);
+            bool r = RawInput.KeyPressed(RawInput.VK_R); // repeats a line in the settings list only
+            bool leftStick = RawInput.PadPressed(RawInput.PAD_LEFT_THUMB);
+            bool rightStick = RawInput.PadPressed(RawInput.PAD_RIGHT_THUMB);
+            bool typing = !SettingsMenu.IsOpen && GameState.TextEntryActive();
+            if (typing)
+            {
+                // A letter typed into a name or other text field is just that letter.
+                m = g = t = o = r = false;
+            }
+
             bool menuHadKeys = SettingsMenu.Tick(focused);
 
             if (!focused || RawInput.ModifierHeld())
@@ -100,7 +112,7 @@ namespace MonsterPromHub
 
             if (menuHadKeys)
             {
-                if (r)
+                if (g || r || leftStick)
                 {
                     SettingsMenu.RepeatLine();
                 }
@@ -114,17 +126,17 @@ namespace MonsterPromHub
                 return;
             }
 
-            if (Fire(HubAction.Repeat, r || ModulePressed(module, HubAction.Repeat)))
+            if (Fire(HubAction.Repeat, g || leftStick || (!typing && ModulePressed(module, HubAction.Repeat))))
             {
                 module.Repeat();
             }
 
-            if (Fire(HubAction.Stats, t || ModulePressed(module, HubAction.Stats)))
+            if (Fire(HubAction.Stats, t || rightStick || (!typing && ModulePressed(module, HubAction.Stats))))
             {
                 module.SpeakStats();
             }
 
-            if (Fire(HubAction.OnlineCode, c || ModulePressed(module, HubAction.OnlineCode)))
+            if (Fire(HubAction.OnlineCode, o || (!typing && ModulePressed(module, HubAction.OnlineCode))))
             {
                 module.SpeakOnlineCode();
             }

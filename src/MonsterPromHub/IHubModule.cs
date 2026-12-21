@@ -31,7 +31,7 @@ namespace MonsterPromHub
         void SpeakOnlineCode();
 
         // Extra keys or buttons this game keeps for an action, e.g. Roadtrip's g for Repeat.
-        // The hub already handles r, t, c and the stick clicks.
+        // The hub already handles g, t, o, m and XInput stick clicks.
         bool IsPressed(HubAction action);
 
         void Shutdown();

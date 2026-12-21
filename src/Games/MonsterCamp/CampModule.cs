@@ -40,10 +40,19 @@ namespace GameMod
             Toolkit.Hooks.OnlineCodeHooks.SpeakCurrentCode();
         }
 
-        // Monster Camp only ever used r, t and c, which the hub reads itself.
+        // The hub reads g, t, o and m. Monster Camp keeps r for repeat, which the game doesn't
+        // use. c isn't used any more: the game uses it for the next subsection.
         public bool IsPressed(HubAction action)
         {
-            return false;
+            switch (action)
+            {
+                case HubAction.Repeat:
+                    return Input.GetKeyDown(KeyCode.R) || PadSticks.Pressed(false);
+                case HubAction.Stats:
+                    return PadSticks.Pressed(true);
+                default:
+                    return false;
+            }
         }
 
         public void Shutdown()

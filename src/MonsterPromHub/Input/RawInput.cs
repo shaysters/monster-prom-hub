@@ -23,7 +23,9 @@ namespace MonsterPromHub.Input
         internal const int VK_RIGHT = 0x27;
         internal const int VK_DOWN = 0x28;
         internal const int VK_C = 0x43;
+        internal const int VK_G = 0x47;
         internal const int VK_M = 0x4D;
+        internal const int VK_O = 0x4F;
         internal const int VK_R = 0x52;
         internal const int VK_T = 0x54;
 

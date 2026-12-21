@@ -81,6 +81,20 @@ namespace MonsterPromHub
         // Runs the hub's keys, the module and the update check once a frame. The hub calls it from
         // its own object; a module may call it too from a game patch that is sure to run every
         // frame (Monster Con's SceneController.Update), and the second call in a frame does nothing.
+        // True while a text field (a name, pronouns, a room name) is taking typing. The hub
+        // ignores its letter keys then; modules should too.
+        public static bool TextEntryActive()
+        {
+            return MonsterPromHub.Input.GameState.TextEntryActive();
+        }
+
+        // A stick click this frame on any pad Rewired sees (Monster Roadtrip and Monster Con),
+        // found by the button's name so it works the same on Xbox and PlayStation pads.
+        public static bool RewiredStickClick(bool right)
+        {
+            return MonsterPromHub.Input.GameState.RewiredStickClick(right);
+        }
+
         public static void Tick()
         {
             HubDriver.Tick();

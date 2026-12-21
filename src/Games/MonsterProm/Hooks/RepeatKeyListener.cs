@@ -35,8 +35,9 @@ namespace MonsterPromAccessibility.Hooks
 
     // Injected as a MonoBehaviour on the hub's object.
     //
-    // Monster Prom Hub handles r (repeat), t (stats), c (online code) and the stick clicks.
-    // This game also keeps its old keys: Left Bumper repeats, e reads stats (see IsPressed).
+    // Monster Prom Hub handles g (repeat), t (stats), o (online code), m and the stick clicks.
+    // This game also keeps its old keys: r and the left bumper repeat, e reads stats, c reads
+    // the online code (see IsPressed). Monster Prom uses none of them itself.
     // Speech speed moved from F4 / F5 to the hub's settings list (m).
     //
     // Controller cold-start fix (main menu only):
@@ -127,10 +128,14 @@ namespace MonsterPromAccessibility.Hooks
         {
             switch (action)
             {
+                // The hub reads g, t, o and m. Monster Prom keeps its old keys, which the game
+                // doesn't use: r and the left bumper repeat, e reads stats, c the online code.
                 case MonsterPromHub.HubAction.Repeat:
-                    return Input.GetKeyDown(KeyCode.JoystickButton4) || Input.GetKeyDown(KeyCode.JoystickButton8);
+                    return Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.JoystickButton4) || PadSticks.Pressed(false);
                 case MonsterPromHub.HubAction.Stats:
-                    return Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.JoystickButton9);
+                    return Input.GetKeyDown(KeyCode.E) || PadSticks.Pressed(true);
+                case MonsterPromHub.HubAction.OnlineCode:
+                    return Input.GetKeyDown(KeyCode.C);
                 default:
                     return false;
             }
