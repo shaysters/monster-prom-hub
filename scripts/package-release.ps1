@@ -1,8 +1,8 @@
 # Builds the release zip into dist\MonsterPromHub.zip: one MonsterPromHub folder that goes into
-# BepInEx\plugins in any of the four games.
+# BepInEx\plugins in any of the four games or their demos.
 # Usage (from the repo root):
 #   powershell -ExecutionPolicy Bypass -File scripts\package-release.ps1
-# The four games must be installed (each module compiles against its own game). If they aren't
+# The four games and their demos must be installed (each module compiles against its own game). If they aren't
 # in the default Steam folder, pass their folders, e.g.
 #   powershell -ExecutionPolicy Bypass -File scripts\package-release.ps1 -SteamCommon "D:\SteamLibrary\steamapps\common"
 param(
@@ -27,6 +27,9 @@ $expected = @(
     "Games\MonsterPromHub.MonsterCamp.dll",
     "Games\MonsterPromHub.MonsterRoadtrip.dll",
     "Games\MonsterPromHub.MonsterCon.dll",
+    "Games\MonsterPromHub.MonsterCampDemo.dll",
+    "Games\MonsterPromHub.MonsterRoadtripDemo.dll",
+    "Games\MonsterPromHub.MonsterConDemo.dll",
     "Games\MonsterCamp\Localization\English.lang",
     "Games\MonsterRoadtrip\GalleryDescriptions.txt",
     "Games\MonsterRoadtrip\ManualPages.en.json",

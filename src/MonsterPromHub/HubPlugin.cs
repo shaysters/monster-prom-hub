@@ -19,6 +19,9 @@ namespace MonsterPromHub
         {
             internal string Id;
             internal string Name;
+
+            // Whose text files to use, when they're another module's: a demo uses its full game's.
+            internal string Files;
         }
 
         // Keyed by the game's .exe name.
@@ -26,6 +29,9 @@ namespace MonsterPromHub
         {
             { "MonsterProm", new GameInfo { Id = "MonsterProm", Name = "Monster Prom" } },
             { "MonsterPromDemo", new GameInfo { Id = "MonsterProm", Name = "Monster Prom demo" } },
+            { "MonsterCampDemo", new GameInfo { Id = "MonsterCampDemo", Name = "Monster Camp demo", Files = "MonsterCamp" } },
+            { "MonsterRoadtripDemo", new GameInfo { Id = "MonsterRoadtripDemo", Name = "Monster Roadtrip demo", Files = "MonsterRoadtrip" } },
+            { "MonsterCon_Demo", new GameInfo { Id = "MonsterConDemo", Name = "Monster Con demo", Files = "MonsterCon" } },
             { "MonsterCamp", new GameInfo { Id = "MonsterCamp", Name = "Monster Camp" } },
             { "MonsterRoadtrip", new GameInfo { Id = "MonsterRoadtrip", Name = "Monster Roadtrip" } },
             { "MonsterCon", new GameInfo { Id = "MonsterCon", Name = "Monster Con" } },
@@ -75,7 +81,7 @@ namespace MonsterPromHub
 
                 Hub.GameId = game.Id;
                 Hub.GameName = game.Name;
-                Hub.GameFolder = Path.Combine(Path.Combine(Hub.Folder, "Games"), game.Id);
+                Hub.GameFolder = Path.Combine(Path.Combine(Hub.Folder, "Games"), game.Files ?? game.Id);
                 Logger.LogInfo(Hub.Name + " " + Hub.Version + " in " + game.Name + ", speaking through " + Hub.OutputName);
 
                 string oldMod = FindOldMod();

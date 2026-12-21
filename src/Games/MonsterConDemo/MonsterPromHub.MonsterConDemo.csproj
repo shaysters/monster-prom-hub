@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Monster Con demo: the Monster Con module's source, compiled against the demo's own game
+       code (which lacks the finished game's prologue screens), plus the files here for what only
+       the demo has. -->
+  <PropertyGroup>
+    <GameId>MonsterConDemo</GameId>
+    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>MonsterConAccessibilityMod</RootNamespace>
+    <DefineConstants>$(DefineConstants);CON_DEMO</DefineConstants>
+  </PropertyGroup>
+
+  <Import Project="..\..\..\build\Games.props" />
+  <PropertyGroup>
+    <GameManaged>$(MonsterConDemoManaged)</GameManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\MonsterCon\**\*.cs" Exclude="..\MonsterCon\obj\**;..\MonsterCon\bin\**;..\MonsterCon\GalleryAccessibility.cs" LinkBase="MonsterCon" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <UnityModules Include="UnityEngine.UnityWebRequestModule;UnityEngine.PhysicsModule;UnityEngine.InputLegacyModule" />
+  </ItemGroup>
+
+  <Import Project="..\..\..\build\Module.props" />
+</Project>

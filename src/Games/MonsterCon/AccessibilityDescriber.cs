@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Reflection;
 using BeautifulGlitch;
 using BeautifulGlitchConfig;
@@ -34,7 +34,7 @@ namespace MonsterConAccessibilityMod
                 MainTurnLocationWidget mainLocation = go.GetComponentInParent<MainTurnLocationWidget>();
                 if (mainLocation != null && mainLocation.sign != null && mainLocation.sign.gameObject == go)
                 {
-                    text = "Location, " + GetLocationName(mainLocation.locationType);
+                    text = "Location, " + GetLocationName(mainLocation);
                     return true;
                 }
 
@@ -134,6 +134,21 @@ namespace MonsterConAccessibilityMod
                 return false;
             }
 
+#if CON_DEMO
+            // The demo answers these setup screens itself, so there is nothing to choose.
+            if (handler is RunModeButton || handler is DifficultyModeButton)
+            {
+                return true;
+            }
+
+            string note = DemoTitle.Note(handler);
+            if (!string.IsNullOrEmpty(note))
+            {
+                text = CleanOrFallback(handler.label == null ? string.Empty : handler.label.text, Humanize(handler.name)) + ". " + note;
+                return true;
+            }
+#endif
+
             EndingIllustration ending = handler as EndingIllustration;
             if (ending != null)
             {
@@ -231,6 +246,7 @@ namespace MonsterConAccessibilityMod
                 return true;
             }
 
+#if !CON_DEMO
             ConPopQuizButton popQuiz = handler as ConPopQuizButton;
             if (popQuiz != null)
             {
@@ -244,11 +260,12 @@ namespace MonsterConAccessibilityMod
                 text = DescribePrologueLikeButton(like);
                 return true;
             }
+#endif
 
             RunModeButton runMode = handler as RunModeButton;
             if (runMode != null)
             {
-                string label = CleanOrFallback(runMode.label == null ? string.Empty : runMode.label.text, Humanize(runMode.runMode.ToString()) + " game");
+                string label = CleanOrFallback(runMode.label == null ? string.Empty : runMode.label.text, Humanize(RunModeOf(runMode).ToString()) + " game");
                 string duration = CleanOrFallback(runMode.durationLabel == null ? string.Empty : runMode.durationLabel.text, string.Empty);
                 text = string.IsNullOrEmpty(duration) ? label : label + ", " + duration;
                 return true;
@@ -427,8 +444,11 @@ namespace MonsterConAccessibilityMod
                 if (handler is EventChoiceButton ||
                     handler is ComicAnswerButton ||
                     handler is ComicCustomAnswerButton ||
+#if !CON_DEMO
                     handler is ConPopQuizButton ||
                     handler is PrologueLikeButton ||
+                    handler is TitleSubSectionButton ||
+#endif
                     handler is ProloguePcButton ||
                     handler is ProloguePlayerNameButton ||
                     handler is ProloguePlayerPronounButton ||
@@ -439,8 +459,7 @@ namespace MonsterConAccessibilityMod
                     handler is DatesPhoneNpcButton ||
                     handler is DatesActionButton ||
                     handler is ConShopChoosePlayerButton ||
-                    handler is ConShopItemGroupButton ||
-                    handler is TitleSubSectionButton)
+                    handler is ConShopItemGroupButton)
                 {
                     return true;
                 }
@@ -462,6 +481,7 @@ namespace MonsterConAccessibilityMod
             }
         }
 
+#if !CON_DEMO
         internal static string DescribeConPopQuiz(PrologueConPopQuizData data)
         {
             if (data == null || data.choicesData == null)
@@ -558,6 +578,7 @@ namespace MonsterConAccessibilityMod
             string prefix = string.IsNullOrEmpty(playerName) ? "Choose this player's three likes" : "Choose " + playerName + "'s three likes";
             return prefix + ". These likes set starting stat points and influence which romance options appear more often.";
         }
+#endif
 
         internal static string DescribeComicQuestion(object comicEvent)
         {
@@ -694,7 +715,16 @@ namespace MonsterConAccessibilityMod
                     return "Phone date location";
                 }
 
+#if CON_DEMO
+                // The demo keeps the people at a table elsewhere, and leaves the phone table empty.
+                List<string> npcs = InvokeNoArg<List<string>>(GetField(widget.datesView, "mDatesManager"), "GetDatesNpcsInLocation", widget.locationId);
+                if (npcs != null && npcs.Count == 0)
+                {
+                    return "Phone date location";
+                }
+#else
                 List<string> npcs = InvokeNoArg<List<string>>(data, "GetNpcs");
+#endif
                 if (npcs == null || npcs.Count == 0)
                 {
                     return "Date location " + (widget.locationId + 1);
@@ -768,6 +798,7 @@ namespace MonsterConAccessibilityMod
             return text;
         }
 
+#if !CON_DEMO
         private static string DescribeConPopQuizButton(ConPopQuizButton button)
         {
             object data = InvokeNoArg<object>(button, "GetConPopQuizChoiceData");
@@ -796,6 +827,7 @@ namespace MonsterConAccessibilityMod
             }
             return text;
         }
+#endif
 
         private static StatType GetStatForChoice(EventFlow evt, int choice)
         {
@@ -874,12 +906,25 @@ namespace MonsterConAccessibilityMod
             string name = action.name ?? string.Empty;
             if (name.IndexOf("ComicTypeButton", System.StringComparison.OrdinalIgnoreCase) >= 0)
             {
+#if CON_DEMO
+                return CleanComicGenreName(name, label);
+#else
                 ComicTypeButton comicType = action as ComicTypeButton;
                 string genre = comicType == null ? CleanComicGenreName(name, label) : Humanize(comicType.comicType.ToString());
                 return genre;
+#endif
             }
 
             return "Action, " + label;
+        }
+
+        private static RunMode RunModeOf(RunModeButton button)
+        {
+#if CON_DEMO
+            return button.buttonRunConditions.runMode;
+#else
+            return button.runMode;
+#endif
         }
 
         private static string CleanComicGenreName(string objectName, string label)
@@ -899,16 +944,14 @@ namespace MonsterConAccessibilityMod
             return string.IsNullOrEmpty(text) ? cleanedLabel : Humanize(text);
         }
 
-        private static string GetLocationName(LocationType locationType)
+        // The name on the map sign, such as "Merch hall"; the game's own id for it is "stands".
+        private static string GetLocationName(MainTurnLocationWidget widget)
         {
-            try
-            {
-                return Humanize(locationType.ToString());
-            }
-            catch
-            {
-                return Humanize(locationType.ToString());
-            }
+            UILabel label = widget.labelTweenColor == null ? null : widget.labelTweenColor.GetComponent<UILabel>();
+            string name = label == null ? string.Empty : UiTextReader.Clean(label.text);
+            return string.IsNullOrEmpty(name)
+                ? Humanize(widget.locationType.ToString())
+                : name.Substring(0, 1).ToUpper() + name.Substring(1).ToLower();
         }
 
         // "Food court table 2: Vera, Liam. 2 seats free." Each CafeteriaLocation has four
@@ -975,16 +1018,24 @@ namespace MonsterConAccessibilityMod
             return string.IsNullOrEmpty(name) || name.StartsWith("CHR_") ? GetNpcName(occupant) : name;
         }
 
-        private static string GetNpcName(string npcId)
+        // The game's own name for a character: from its character names, else from its gallery's,
+        // which has the minor ones ("corndoggenie" is "Corn Dog Genie").
+        internal static string GetNpcName(string npcId)
         {
+            string name = null;
             try
             {
-                return Humanize(npcId);
+                object text = GetField(GeneralManager.Instance, "textManager");
+                string key = npcId.ToUpperInvariant();
+                name = InvokeNoArg<string>(text, "GetText", "CHR_" + key, false)
+                    ?? InvokeNoArg<string>(text, "GetText", "GLR_CHR_" + key, false);
             }
             catch
             {
-                return Humanize(npcId);
             }
+
+            name = CleanOrFallback(name, Humanize(npcId));
+            return name.Length == 0 ? name : char.ToUpper(name[0]) + name.Substring(1);
         }
 
         private static string CleanOrFallback(string value, string fallback)

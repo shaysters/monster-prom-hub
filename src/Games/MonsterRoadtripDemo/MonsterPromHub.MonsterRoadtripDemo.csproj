@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Monster Roadtrip demo: the Monster Roadtrip module's source, compiled against the demo's
+       own game code, plus the files here for what only the demo has. -->
+  <PropertyGroup>
+    <GameId>MonsterRoadtripDemo</GameId>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>RoadtripAccessibilityProbe</RootNamespace>
+    <DefineConstants>$(DefineConstants);ROADTRIP_DEMO</DefineConstants>
+  </PropertyGroup>
+
+  <Import Project="..\..\..\build\Games.props" />
+  <PropertyGroup>
+    <GameManaged>$(MonsterRoadtripDemoManaged)</GameManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\MonsterRoadtrip\**\*.cs" Exclude="..\MonsterRoadtrip\obj\**;..\MonsterRoadtrip\bin\**;..\MonsterRoadtrip\GalleryAccessibility.cs;..\MonsterRoadtrip\StickerStudio*.cs" LinkBase="MonsterRoadtrip" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <UnityModules Include="UnityEngine.ImageConversionModule;UnityEngine.UnityWebRequestModule;UnityEngine.InputLegacyModule" />
+  </ItemGroup>
+
+  <Import Project="..\..\..\build\Module.props" />
+</Project>

@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using BeautifulGlitch;
 using BeautifulGlitchConfig;
 using Game;
@@ -71,6 +71,7 @@ namespace MonsterConAccessibilityMod
             SpeakCustomizeValue("allow-self-love", DescribeBooleanCustomize("Allow self-love endings", ValueText(widget == null ? null : widget.valueLabel), "Allows the solo final choice to produce successful alone endings.", string.Empty, true), 0.25f);
         }
 
+#if !CON_DEMO
         internal static void SpeakCustomizeValue(TriggerSeenPlotlinesRandomlyWidget widget)
         {
             SpeakCustomizeValue("seen-plotlines-randomly", DescribeBooleanCustomize("Trigger seen plotlines randomly", ValueText(widget == null ? null : widget.valueLabel), "When enabled, already unlocked plotlines may appear randomly again.", string.Empty, true), 0.25f);
@@ -80,6 +81,7 @@ namespace MonsterConAccessibilityMod
         {
             SpeakCustomizeValue("replace-april-creepypasta", DescribeBooleanCustomize("Replace April creepy visuals", ValueText(widget == null ? null : widget.valueLabel), "Replaces April's creepy visual content. Text is not changed.", string.Empty, true), 0.25f);
         }
+#endif
 
         internal static void SpeakCustomizeValue(OutfitPackWidget widget)
         {
@@ -176,11 +178,13 @@ namespace MonsterConAccessibilityMod
                     return true;
                 }
 
+#if !CON_DEMO
                 if (IsWidgetObject(settings.resetTutorialsButton, focusedObject))
                 {
                     Plugin.SpeakOnce("settings-command:reset-tutorials", "Reset tutorials. Opens a confirmation popup to show tutorials again.", true, 0.8f);
                     return true;
                 }
+#endif
 
                 if (IsWidgetObject(settings.deleteProgressButton, focusedObject))
                 {
@@ -224,6 +228,7 @@ namespace MonsterConAccessibilityMod
                     return SpeakCustomizeFocus("allow-self-love:" + direction, text);
                 }
 
+#if !CON_DEMO
                 if (MatchesCustomizeColliders(customize.triggerSeenPlotlinesRandomlyWidget, focusedObject, out direction))
                 {
                     string text = DescribeBooleanCustomize("Trigger seen plotlines randomly", ValueText(customize.triggerSeenPlotlinesRandomlyWidget.valueLabel), "When enabled, already unlocked plotlines may appear randomly again.", direction, false);
@@ -235,6 +240,7 @@ namespace MonsterConAccessibilityMod
                     string text = DescribeBooleanCustomize("Replace April creepy visuals", ValueText(customize.replaceAprilCreepypastaWidget.valueLabel), "Replaces April's creepy visual content. Text is not changed.", direction, false);
                     return SpeakCustomizeFocus("replace-april-creepypasta:" + direction, text);
                 }
+#endif
             }
             catch (System.Exception ex)
             {
@@ -286,6 +292,7 @@ namespace MonsterConAccessibilityMod
             return widget != null && MatchesColliderTriplet(widget.leftArrowCollider, widget.rightArrowCollider, widget.infoCollider, focusedObject, out direction);
         }
 
+#if !CON_DEMO
         private static bool MatchesCustomizeColliders(TriggerSeenPlotlinesRandomlyWidget widget, GameObject focusedObject, out string direction)
         {
             direction = string.Empty;
@@ -297,6 +304,7 @@ namespace MonsterConAccessibilityMod
             direction = string.Empty;
             return widget != null && MatchesColliderTriplet(widget.leftArrowCollider, widget.rightArrowCollider, widget.infoCollider, focusedObject, out direction);
         }
+#endif
 
         private static bool MatchesColliderTriplet(Collider left, Collider right, Collider info, GameObject focusedObject, out string direction)
         {
@@ -514,8 +522,10 @@ namespace MonsterConAccessibilityMod
                     return "Toggles the accessible font. The title screen reloads after leaving settings.";
                 case SettingType.UseDyslexicFont:
                     return "Toggles the dyslexic font. The title screen reloads after leaving settings.";
+#if !CON_DEMO
                 case SettingType.EpilepsiaFilter:
                     return "Toggles the flashing lights filter.";
+#endif
                 default:
                     return string.Empty;
             }

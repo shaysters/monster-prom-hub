@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using BeautifulGlitch;
 using UnityEngine;
@@ -85,7 +85,10 @@ namespace MonsterConAccessibilityMod
             {
                 return string.Empty;
             }
-            text = Regex.Replace(text, @"\s+([\.\,\;\:\!\?])", "$1");
+            text = Regex.Replace(text, @"\s+([\.\,\;\:\!\?])(?!\.)", "$1");
+
+            // "Quit?" joined to the next part with ". " would be "Quit?. Yes".
+            text = Regex.Replace(text, @"([\!\?])\.(?=\s)", "$1");
             return text;
         }
 
@@ -111,6 +114,13 @@ namespace MonsterConAccessibilityMod
             if (string.IsNullOrEmpty(name))
             {
                 return string.Empty;
+            }
+
+            // "Button_2P": the buttons that ask how many players there are.
+            Match players = Regex.Match(name, @"^Button_(\d)P$");
+            if (players.Success)
+            {
+                return players.Groups[1].Value + (players.Groups[1].Value == "1" ? " player" : " players");
             }
 
             string text = name.Replace("_", " ").Replace("-", " ");

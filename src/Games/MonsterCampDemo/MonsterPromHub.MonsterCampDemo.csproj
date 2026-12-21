@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Monster Camp demo is built on Monster Prom's code (Unity 2017.4, the old Mono), not on
+       the finished Monster Camp's. So it uses the Monster Prom module's source, compiled against
+       the demo, plus the files here for what only the demo has. -->
+  <PropertyGroup>
+    <GameId>MonsterCampDemo</GameId>
+    <TargetFramework>net46</TargetFramework>
+    <RootNamespace>MonsterPromAccessibility</RootNamespace>
+    <DefineConstants>$(DefineConstants);CAMP_DEMO</DefineConstants>
+  </PropertyGroup>
+
+  <Import Project="..\..\..\build\Games.props" />
+  <PropertyGroup>
+    <GameManaged>$(MonsterCampDemoManaged)</GameManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\MonsterProm\**\*.cs" Exclude="..\MonsterProm\obj\**;..\MonsterProm\bin\**;..\MonsterProm\Hooks\OnlineCodeHooks.cs;..\MonsterProm\Hooks\ShopHooks.cs;..\MonsterProm\Hooks\GalleryHooks.cs" LinkBase="MonsterProm" />
+  </ItemGroup>
+
+  <Import Project="..\..\..\build\Module.props" />
+</Project>

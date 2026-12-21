@@ -15,6 +15,9 @@ namespace MonsterPromHub.Input
         private static float _nextLookup;
         private static PropertyInfo _nguiInputHasFocus;
         private static FieldInfo _nguiInputHasFocusField;
+        private static FieldInfo _letterScreen;
+        private static FieldInfo _letterScreenIsForMatchIds;
+        private static FieldInfo _modLetterScreen;
         private static PropertyInfo _eventSystemCurrent;
         private static PropertyInfo _eventSystemSelected;
         private static Type _uguiInputField;
@@ -44,6 +47,13 @@ namespace MonsterPromHub.Input
                     return true;
                 }
 
+                // Monster Prom's on-screen letters take typing with no text field focused. The
+                // one for match IDs only takes numbers, so the hub's keys keep working there.
+                if (IsShown(_letterScreen, _letterScreenIsForMatchIds) || IsShown(_modLetterScreen, null))
+                {
+                    return true;
+                }
+
                 if (_eventSystemCurrent != null)
                 {
                     object system = _eventSystemCurrent.GetValue(null, null);
@@ -60,6 +70,13 @@ namespace MonsterPromHub.Input
             }
 
             return false;
+        }
+
+        private static bool IsShown(FieldInfo instance, FieldInfo except)
+        {
+            Component screen = instance == null ? null : instance.GetValue(null) as Component;
+            return screen != null && screen.gameObject.activeInHierarchy
+                && (except == null || !(bool)except.GetValue(screen));
         }
 
         // A stick click pressed this frame on any pad Rewired knows, found by the button's name,
@@ -194,6 +211,10 @@ namespace MonsterPromHub.Input
                     {
                         _nguiInputHasFocus = camera.GetProperty("inputHasFocus", BindingFlags.Public | BindingFlags.Static);
                         _nguiInputHasFocusField = _nguiInputHasFocus == null ? camera.GetField("inputHasFocus", BindingFlags.Public | BindingFlags.Static) : null;
+                        Type letters = assembly.GetType("VirtualKeyboardManager", false);
+                        _letterScreen = letters?.GetField("Instance", BindingFlags.Public | BindingFlags.Static);
+                        _letterScreenIsForMatchIds = letters?.GetField("IsOnlineMatchKeyboard");
+                        _modLetterScreen = assembly.GetType("ModVirtualKeyboard", false)?.GetField("Instance", BindingFlags.Public | BindingFlags.Static);
                     }
                 }
 

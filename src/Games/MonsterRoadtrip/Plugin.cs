@@ -39,14 +39,17 @@ namespace RoadtripAccessibilityProbe
 
             _harmony = new Harmony("com.shaysters.roadtrip.accessibility");
             AccessibilityPatcher.Install(_harmony);
+#if !ROADTRIP_DEMO
+            // The demo has neither a gallery nor a Sticker Studio.
             GalleryAccessibility.Install(_harmony);
             StickerStudio.Install(_harmony);
-            MonsterPromHub.Pictures.FirstSource = name => GalleryDescriptions.GetDescription(name);
             MonsterPromHub.Pictures.ScreenSource = () =>
             {
                 string gallery = GalleryAccessibility.DescribeScreen();
                 return gallery.Length > 0 ? gallery : StickerStudio.DescribeScreen();
             };
+#endif
+            MonsterPromHub.Pictures.FirstSource = name => GalleryDescriptions.GetDescription(name);
             OnlineCodeAnnouncer.Install(_harmony);
 
             _focusWatcher = gameObject.AddComponent<FocusWatcher>();

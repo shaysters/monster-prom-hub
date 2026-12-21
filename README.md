@@ -1,6 +1,6 @@
 # Monster Prom Hub
 
-Monster Prom Hub is one mod that makes all four Monster Prom games by Beautiful Glitch playable with a screen reader: Monster Prom (with its DLC and the demo), Monster Prom 2: Monster Camp, Monster Prom 3: Monster Roadtrip and Monster Prom 4: Monster Con. It works out which game it's in, and the main keys are the same in all four.
+Monster Prom Hub is one mod that makes all four Monster Prom games by Beautiful Glitch playable with a screen reader: Monster Prom (with its DLC), Monster Prom 2: Monster Camp, Monster Prom 3: Monster Roadtrip and Monster Prom 4: Monster Con, plus the demo of each. It works out which game it's in, and the main keys are the same in all four.
 
 It reads menus, dialogue and choices, stats and their changes, turns, shops, tables and campfire seats, the online code when you host a match, and much more in each game. It also describes the pictures: gallery pictures, endings, characters, backgrounds, items and drinks. It works with NVDA, JAWS and other Windows screen readers, and falls back to Windows' built-in voices if no screen reader is running. If your screen reader has a braille display connected, everything the mod reads goes to braille too.
 
@@ -9,7 +9,7 @@ Monster Prom Hub replaces the four separate mods: Monster Prom Accessibility, Mo
 - Join the Discord to chat, get help or report problems: <https://discord.gg/KNDXhztGGK>
 - Support shaysters on Ko-fi: <https://ko-fi.com/shaysters>
 
-Version 2.0.0. See [CHANGELOG.md](CHANGELOG.md) for what has changed.
+Version 2.1.0. See [CHANGELOG.md](CHANGELOG.md) for what has changed.
 
 ## Requirements
 
@@ -18,6 +18,7 @@ Version 2.0.0. See [CHANGELOG.md](CHANGELOG.md) for what has changed.
   - Monster Prom 2: Monster Camp: [Steam](https://store.steampowered.com/app/1140270/Monster_Prom_2_Monster_Camp/), [GOG](https://www.gog.com/en/game/monster_prom_2_monster_camp)
   - Monster Prom 3: Monster Roadtrip: [Steam](https://store.steampowered.com/app/1665190/Monster_Prom_3_Monster_Roadtrip/), [GOG](https://www.gog.com/en/game/monster_prom_3_monster_roadtrip)
   - Monster Prom 4: Monster Con: [Steam](https://store.steampowered.com/app/2869860/Monster_Prom_4_Monster_Con/), [GOG](https://www.gog.com/en/game/monster_prom_4_monster_con)
+  - Or the demo of any of them, from Steam.
 - A screen reader such as NVDA or JAWS (optional; without one, the mod uses Windows' built-in speech).
 
 The mod has been tested with the Steam versions. It doesn't need Steam to run, so the GOG and DRM-free versions should work too, but they haven't been tested yet.
@@ -45,11 +46,15 @@ Keep the installer. Run it again to update to the newest version, repair the mod
    C:\Program Files (x86)\Steam\steamapps\common\Monster Prom 2 - Monster Camp
    C:\Program Files (x86)\Steam\steamapps\common\Monster Prom 3 - Monster Roadtrip
    C:\Program Files (x86)\Steam\steamapps\common\Monster Prom 4 - Monster Con
+   C:\Program Files (x86)\Steam\steamapps\common\Monster Prom Demo
+   C:\Program Files (x86)\Steam\steamapps\common\Monster Camp Demo
+   C:\Program Files (x86)\Steam\steamapps\common\Monster Roadtrip Demo
+   C:\Program Files (x86)\Steam\steamapps\common\Monster Prom 4 - Monster Con - Demo
    ```
 
    In Steam you can also right-click the game, choose **Manage**, then **Browse local files**. For GOG or DRM-free copies, use the folder you installed the game to.
 3. Start the game once so BepInEx can set itself up, then close it.
-4. Download **MonsterPromHub.zip** from the [latest release](https://github.com/shaysters/monster-prom-hub/releases/latest) and extract it into `BepInEx\plugins` in the game folder. That folder should then contain a `MonsterPromHub` folder. The same zip works in all four games.
+4. Download **MonsterPromHub.zip** from the [latest release](https://github.com/shaysters/monster-prom-hub/releases/latest) and extract it into `BepInEx\plugins` in the game folder. That folder should then contain a `MonsterPromHub` folder. The same zip works in all four games and their demos.
 5. Start your screen reader, then start the game. You'll hear "Monster Prom Hub loaded."
 
 To uninstall a manual install, delete the `MonsterPromHub` folder from `BepInEx\plugins`. To remove BepInEx too, delete the `BepInEx` folder, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version` and `changelog.txt` from the game folder.
@@ -69,7 +74,7 @@ If you used the old Monster Prom mod's settings file, your speech output and spe
 
 ## Keys
 
-g, t, o, i and m work the same in all four games. None of the four games uses them, so they never trigger something in the game as well. Some games keep the keys their old mod used, where the game doesn't use them itself. Where a key has no controller button, the Controller column says "None".
+g, t, o, i and m work the same in all four games and their demos. None of them uses these keys, so they never trigger something in the game as well. Some games keep the keys their old mod used, where the game doesn't use them itself. Where a key has no controller button, the Controller column says "None".
 
 | Keyboard | Controller | Where | What it does |
 |---|---|---|---|
@@ -140,8 +145,8 @@ These files are plain text, so you can edit or translate them. They're in `BepIn
 ## Known limitations
 
 - All games: the picture descriptions were written by AI and may not be completely accurate. If one is wrong, please report it. Pictures from Monster Prom's player-made mods have no descriptions.
-- Monster Prom: slider values in the settings menu aren't read, because the game doesn't make them available.
 - Monster Con: the schedule screen only has the short summary above. Pepper markers on date choices are only shown as pictures, so the mod can't read them yet. The in-game manual text included with the mod was written by AI and may not be completely accurate.
+- Demos: the demos have no online play, no gallery and no Sticker Studio.
 
 ## Troubleshooting
 

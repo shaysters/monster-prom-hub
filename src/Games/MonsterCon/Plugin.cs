@@ -42,7 +42,11 @@ namespace MonsterConAccessibilityMod
                 Log.LogInfo("Process pointer size: " + IntPtr.Size + " bytes.");
                 Speech = new SpeechBridge(Log);
                 Speech.Initialize();
+#if CON_DEMO
+                MonsterPromHub.Pictures.FirstSource = DemoPictures.Named; // The demo has no gallery.
+#else
                 GalleryAccessibility.Initialize();
+#endif
                 gameObject.AddComponent<RuntimeScanner>();
 
                 SceneManager.sceneLoaded += OnSceneLoaded;
@@ -66,9 +70,32 @@ namespace MonsterConAccessibilityMod
             try
             {
                 _harmony = new Harmony(HarmonyId);
-                _harmony.PatchAll(typeof(Plugin).Assembly);
                 _patchesInstalled = true;
-                Log.LogInfo("Harmony patches installed delayed.");
+
+                // One class at a time, so a method that changed in the game or its demo only
+                // loses its own line instead of every line after it.
+                int applied = 0, skipped = 0;
+                foreach (Type type in AccessTools.GetTypesFromAssembly(typeof(Plugin).Assembly))
+                {
+                    if (type.GetCustomAttributes(typeof(HarmonyPatch), true).Length == 0)
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        _harmony.CreateClassProcessor(type).Patch();
+                        applied++;
+                    }
+                    catch (Exception ex)
+                    {
+                        Exception cause = ex.GetBaseException();
+                        Log.LogWarning("Skipped " + type.Name + ": " + cause.Message);
+                        skipped++;
+                    }
+                }
+
+                Log.LogInfo("[Monster Con] " + applied + " patches applied, " + skipped + " skipped.");
             }
             catch (Exception ex)
             {
@@ -221,7 +248,11 @@ namespace MonsterConAccessibilityMod
                     return;
                 }
 
+#if CON_DEMO
+                string text = string.Empty;
+#else
                 string text = GalleryAccessibility.Describe(focusedObject);
+#endif
                 if (text != null && text.Length == 0)
                 {
                     text = UiTextReader.DescribeObject(focusedObject);
@@ -254,6 +285,20 @@ namespace MonsterConAccessibilityMod
             {
                 Log?.LogWarning("SpeakFocus failed: " + ex);
             }
+        }
+
+        // The first answer has the focus from the start, while its button still opens and "Make your
+        // choice" is being said. It's read once both are over.
+        internal static bool IsAnswerHeldBack(GameObject focusedObject)
+        {
+            ButtonHandler handler = focusedObject.GetComponent<ButtonHandler>() ?? focusedObject.GetComponentInParent<ButtonHandler>();
+            if (!(handler is EventChoiceButton) && !(handler is global::Game.ComicAnswerButton))
+            {
+                return false;
+            }
+
+            return Time.realtimeSinceStartup < _suppressFocusSpeechUntil
+                || (handler.button != null && !handler.button.isEnabled);
         }
 
         internal static bool IsGameWindowFocused()

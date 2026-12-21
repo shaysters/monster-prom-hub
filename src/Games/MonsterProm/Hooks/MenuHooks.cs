@@ -33,6 +33,7 @@ namespace MonsterPromAccessibility.Hooks
 
             // Main menu
             { "ModtoolLabel",             "Mod Tools" },
+            { "PurchaseGameButton",       "Get the game" }, // demo only
             { "PurchaseFranchiseButton",  "Purchase Monster Prom Franchise Bundle" },
             { "PurchaseConButton",        "Purchase Monster Prom 4: Monster Con" },
             { "PurchaseCampButton",       "Purchase Monster Prom 3: Camp" },
@@ -67,6 +68,7 @@ namespace MonsterPromAccessibility.Hooks
             { "NavigatePageDownButton", "Next Page" },
             { "NavigatePageUpButton",   "Previous Page" },
 
+#if !CAMP_DEMO // the camp's places are read from their signs
             // Location selection (school map) — Sign and Trigger variants for the same location
             { "AuditoriumSign",    "Auditorium" },
             { "AuditoriumTrigger", "Auditorium" },
@@ -82,6 +84,7 @@ namespace MonsterPromAccessibility.Hooks
             { "ClassTrigger",      "Classroom" },
             { "CafeteriaSign",     "Cafeteria" },
             { "locationButtonGo",  "Go to selected location" },
+#endif
 
             // Cafeteria table selection
             { "Table1Button", "Table 1" },
@@ -96,6 +99,7 @@ namespace MonsterPromAccessibility.Hooks
             { "SfxDownLabel",   "SFX Volume Down" },
             { "SfxUpLabel",     "SFX Volume Up" },
             { "DisableVoiceLabel", "Toggle Voice Acting" },
+            { "EnableVoiceLabel",  "Toggle Voice Acting" },
 
             // Settings — option cycling (Left = previous, Right = next)
             { "ChangeWindowModeLabelLeft",  "Window Mode: Previous" },
@@ -118,6 +122,7 @@ namespace MonsterPromAccessibility.Hooks
             { "DataPanelBlue",   "Blue player customisation. Change name or pronouns." },
             { "DataPanelRed",    "Red player customisation. Change name or pronouns." },
             { "DataPanelGreen",  "Green player customisation. Change name or pronouns." },
+            { "Players",         "How many of you are there?" },
             { "DataPanelYellow", "Yellow player customisation. Change name or pronouns." },
         };
 
@@ -169,7 +174,7 @@ namespace MonsterPromAccessibility.Hooks
                 // Buttons with an explicit ButtonHints entry are already self-sufficient
                 // announcements — skip GetPanelHeader so "ID TO JOIN:" etc. never gets
                 // prepended to "Back", "Next Page", volume labels, and similar globals.
-                string header = ButtonHints.ContainsKey(__instance.gameObject.name)
+                string header = SkipsHeader(__instance.transform)
                     ? string.Empty
                     : GetPanelHeader(__instance);
 
@@ -185,12 +190,16 @@ namespace MonsterPromAccessibility.Hooks
                     _lastQuizQuestionAnnounced = PopQuizHooks.CurrentQuestion;
                 }
 
-                string fullText = string.IsNullOrEmpty(header) ? text : $"{header}. {text}";
+                string fullText = JoinHeader(header, text);
 
                 if (fullText == _lastAnnounced) return;
                 _lastAnnounced  = fullText;
                 _lastButtonText = text; // pure text without any header prefix
+#if CAMP_DEMO
+                _speech.Speak(fullText, interrupt: !CampDemoHooks.WaitsForPrompt());
+#else
                 _speech.Speak(fullText);
+#endif
             }
         }
 
@@ -220,11 +229,11 @@ namespace MonsterPromAccessibility.Hooks
 
             if (!_locationSelectActive && IsInLocationContainer(go.transform)) return;
 
-            string header = ButtonHints.ContainsKey(go.name)
+            string header = SkipsHeader(go.transform)
                 ? string.Empty
                 : GetPanelHeader(btn);
 
-            string fullText = string.IsNullOrEmpty(header) ? text : $"{header}. {text}";
+            string fullText = JoinHeader(header, text);
 
             if (fullText == _lastAnnounced) return;
             _lastAnnounced  = fullText;
@@ -242,6 +251,7 @@ namespace MonsterPromAccessibility.Hooks
                 string name = __instance.gameObject.name;
                 string text = GetButtonText(__instance);
                 if (string.IsNullOrEmpty(text)) return;
+                if (SettingsValues.Pressed(__instance.transform)) return;
 
                 // Location container buttons are announced on hover only.
                 // Any click — whether the intentional selection or a spurious Enter-key
@@ -314,7 +324,44 @@ namespace MonsterPromAccessibility.Hooks
             return string.Empty;
         }
 
+        // What the button on this object says, or nothing if it isn't one.
+        internal static string TextOf(UnityEngine.GameObject go)
+        {
+            return go == null ? string.Empty : GetButtonText(go.GetComponent<UIButtonColor>());
+        }
+
+        private static bool SkipsHeader(UnityEngine.Transform button)
+        {
+            return ButtonHints.ContainsKey(button.name)
+                && (button.parent == null || !PanelHeaders.ContainsKey(button.parent.name));
+        }
+
+        private static string JoinHeader(string header, string text)
+        {
+            if (string.IsNullOrEmpty(header)) return text;
+            return ".!?:".IndexOf(header[header.Length - 1]) >= 0 ? $"{header} {text}" : $"{header}. {text}";
+        }
+
         private static string GetButtonText(UIButtonColor btn)
+        {
+            string text = ReadButtonText(btn);
+            if (string.IsNullOrEmpty(text)) return string.Empty;
+
+            string note = DemoTitle.Note(btn.transform);
+            if (string.IsNullOrEmpty(note)) note = SettingsValues.Read(btn.transform);
+
+            // The customisation panel's boxes show only their value, such as "Yellow" or "He".
+            if (btn.name.StartsWith("NameBox")) return "Name: " + text;
+            if (btn.name.StartsWith("PronounBox")) return "Pronouns: " + text;
+            return string.IsNullOrEmpty(note) ? text : $"{text}. {note}";
+        }
+
+#if !CAMP_DEMO
+        internal static readonly bool HasGallery = (object)typeof(GalleryManager).GetField("GalleryEventChecklistItems",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic) != null;
+#endif
+
+        private static string ReadButtonText(UIButtonColor btn)
         {
             if (btn == null) return string.Empty;
 
@@ -322,11 +369,25 @@ namespace MonsterPromAccessibility.Hooks
 
             // 0. Cafeteria tables — "Table 2: Vera, Liam. 2 seats free."
             Match table = _tableButtonPattern.Match(name);
+#if CAMP_DEMO
+            if (name == "Table5Button") return string.Empty; // off the picture, see CampDemoHooks
+#endif
             if (table.Success) return CafeteriaTableDescriber.Describe(int.Parse(table.Groups[1].Value));
 
-            // 0b. Gallery thumbnails — what the picture shows.
-            string picture = GalleryHooks.DescribeThumbnail(btn.gameObject);
-            if (picture.Length > 0) return picture;
+#if !CAMP_DEMO
+            // 0b. Gallery thumbnails — what the picture shows. The demos have no gallery, and their
+            //     older game code lacks parts that GalleryHooks needs.
+            if (HasGallery)
+            {
+                string picture = GalleryHooks.DescribeThumbnail(btn.gameObject);
+                if (picture.Length > 0) return picture;
+            }
+#endif
+
+#if CAMP_DEMO
+            string place = CampDemoHooks.PlaceName(btn.transform);
+            if (!string.IsNullOrEmpty(place)) return place;
+#endif
 
             // 1. Hand-written hint — most authoritative.
             string hint;
@@ -388,31 +449,31 @@ namespace MonsterPromAccessibility.Hooks
         // Matches "CustomizeBlueNameButton", "CustomizeRedPronounButton", etc.
         private static readonly Regex _customizePattern = new Regex(
             @"^Customize(Blue|Red|Green|Yellow)(Name|Pronoun)Button$",
-            RegexOptions.Compiled);
+            RegexOptions.None);
 
         // Matches "Item0Container" through "Item9Container" (and higher indices).
         // ShopHooks.SetSelectedItem announces these with full name/price/description,
         // so we suppress the raw object name here to avoid double-announcing.
         private static readonly Regex _shopItemPattern = new Regex(
             @"^Item\d+Container$",
-            RegexOptions.Compiled);
+            RegexOptions.None);
 
         // Matches "NpcPromButton1" through "NpcPromButtonN" (vanilla and DLC).
         // These buttons have no UILabel children — the NPC name lives in NpcNameLabel
         // on EndingChooseNpcManager, which is updated by HoverNpcX() methods.
         // GameFlowHooks.HoverNpcX patches handle the announcement; suppress here.
-        private static readonly Regex _tableButtonPattern = new Regex(@"^Table([1-5])Button$", RegexOptions.Compiled);
+        private static readonly Regex _tableButtonPattern = new Regex(@"^Table([1-5])Button$", RegexOptions.None);
 
         private static readonly Regex _npcPromButtonPattern = new Regex(
             @"^NpcPromButton\d+$",
-            RegexOptions.Compiled);
+            RegexOptions.None);
 
         // Strip trailing "Label"/"Button" suffix, then split camelCase into words.
         // "PlayLabel" -> "Play", "PurchaseFranchiseButton" -> "Purchase Franchise"
-        private static readonly Regex CamelSplit = new Regex(@"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", RegexOptions.Compiled);
+        private static readonly Regex CamelSplit = new Regex(@"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", RegexOptions.None);
 
-        private static readonly Regex InlineNoise = new Regex(@"\b(Label|Button|Color)\b\s*", RegexOptions.Compiled);
-        private static readonly Regex ExtraSpaces  = new Regex(@"\s{2,}", RegexOptions.Compiled);
+        private static readonly Regex InlineNoise = new Regex(@"\b(Label|Button|Color)\b\s*", RegexOptions.None);
+        private static readonly Regex ExtraSpaces  = new Regex(@"\s{2,}", RegexOptions.None);
 
         private static string CleanObjectName(string name)
         {
@@ -424,7 +485,7 @@ namespace MonsterPromAccessibility.Hooks
             return ExtraSpaces.Replace(words, " ").Trim();
         }
 
-        private static readonly Regex HasAlphanumeric = new Regex(@"[a-zA-Z0-9]", RegexOptions.Compiled);
+        private static readonly Regex HasAlphanumeric = new Regex(@"[a-zA-Z0-9]", RegexOptions.None);
 
         private static string FindLabelText(UnityEngine.Transform root)
         {

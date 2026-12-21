@@ -14,7 +14,9 @@ namespace RoadtripAccessibilityProbe
 
         public void Tick()
         {
+#if !ROADTRIP_DEMO
             StickerStudio.Tick();
+#endif
         }
 
         public void Repeat()

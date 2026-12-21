@@ -16,6 +16,9 @@ namespace MonsterPromAccessibility.Hooks
         // Track per-container state: was it "ready" (active + buttons enabled) last frame?
         private bool _schoolReady = false;
         private bool _cafeReady   = false;
+#if CAMP_DEMO
+        private float _readySince;
+#endif
 
         // Cached container references — found once, re-queried only if destroyed.
         private GameObject _schoolContainer;
@@ -39,6 +42,11 @@ namespace MonsterPromAccessibility.Hooks
             if (cached == null) cached = GameObject.Find(containerName);
             GameObject container = cached;
             bool isReady = IsContainerReady(container);
+#if CAMP_DEMO
+            // The rumor game ends on the campfire for a moment before the next player's turn.
+            if (!isSchool && !isReady) _readySince = Time.unscaledTime;
+            else if (!isSchool && !wasReady && Time.unscaledTime - _readySince < 0.3f) return;
+#endif
 
             if (isReady && !wasReady)
             {
@@ -75,7 +83,12 @@ namespace MonsterPromAccessibility.Hooks
             if (GameManager.Instance != null)
                 playerText = GameManager.Instance.GetCurrentPlayerName() ?? string.Empty;
 
+#if CAMP_DEMO
+            string action = isSchool ? "Choose a location." : "Choose a log by the campfire.";
+            playerText = CampDemoHooks.TimeOfDay() + playerText;
+#else
             string action = isSchool ? "Choose a location." : "Choose a table.";
+#endif
 
             return string.IsNullOrEmpty(playerText)
                 ? action

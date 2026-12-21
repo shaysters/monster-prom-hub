@@ -62,7 +62,7 @@ namespace MonsterConAccessibilityMod
                     focused = UICamera.selectedObject;
                 }
 
-                if (focused != null && focused != _lastFocusObject)
+                if (focused != null && focused != _lastFocusObject && !Plugin.IsAnswerHeldBack(focused))
                 {
                     _lastFocusObject = focused;
                     Plugin.SpeakFocus(focused);

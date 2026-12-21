@@ -90,6 +90,9 @@ namespace RoadtripAccessibilityProbe
             PatchNamedMethod(harmony, "ChooseInfoBoardView", "ShowView", nameof(OnMainGameViewPrompt));
             PatchNamedMethod(harmony, "InfoBoardView", "ShowView", nameof(OnMainGameViewPrompt));
             PatchNamedMethod(harmony, "PitstopView", "ShowGlobalTurnChooseImmediate", nameof(OnMainGameViewPrompt));
+#if ROADTRIP_DEMO
+            PatchNamedMethod(harmony, "PitstopTurnHandler", "EndEvent", nameof(OnDemoPitstopEventEnd));
+#endif
             PatchNamedMethod(harmony, "PitstopView", "ShowPlayerTurnChooseImmediate", nameof(OnMainGameViewPrompt));
             PatchNamedMethod(harmony, "CampView", "ShowGlobalTurnImmediate", nameof(OnMainGameViewPrompt));
             PatchNamedMethod(harmony, "CampView", "ShowPlayerTurnImmediate", nameof(OnMainGameViewPrompt));
@@ -531,6 +534,20 @@ namespace RoadtripAccessibilityProbe
 
             Plugin.Speech.Speak(speech, interrupt: true, sourceTag: "dialog:" + __originalMethod.DeclaringType.Name);
         }
+
+#if ROADTRIP_DEMO
+        // After a pitstop place's event the demo gives control back without focusing anything,
+        // so the arrow keys and D-pad stop working. Put the focus back where the turn starts.
+        public static void OnDemoPitstopEventEnd(object __instance)
+        {
+            object view = Traverse.Create(__instance).Field("mPitstopView").GetValue();
+            if (view != null && UICamera.hoveredObject == null
+                && !Traverse.Create(view).Method("AreAllLocationsDisabled").GetValue<bool>())
+            {
+                Traverse.Create(view).Method("SetHoveredAndDefault").GetValue();
+            }
+        }
+#endif
 
         public static void OnChallengeDialogue(object[] __args)
         {

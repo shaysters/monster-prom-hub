@@ -51,6 +51,7 @@ namespace MonsterPromAccessibility.Hooks
             { EAchievement.POLYAMOROUS,                   "Polyamorous" },
             { EAchievement.BROKE,                         "Broke" },
             { EAchievement.TIGER_MILLIONAIRE,             "Tiger Millionaire" },
+#if !CAMP_DEMO
             { EAchievement.GREAT_COMMANDER,               "Great Commander" },
             { EAchievement.HEY_LISTEN,                    "Hey, Listen" },
             { EAchievement.WELL_DONE_PLAYER,              "Well Done, Player" },
@@ -71,6 +72,7 @@ namespace MonsterPromAccessibility.Hooks
             { EAchievement.PUBLISH_MOD,                   "Publish Mod" },
             { EAchievement.PLAY_MOD,                      "Play Mod" },
             { EAchievement.CREATE_MOD_CHARACTER,          "Create Mod Character" },
+#endif
             // COUNT is a sentinel value — no mapping intentional
         };
 

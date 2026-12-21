@@ -31,7 +31,11 @@ namespace MonsterPromAccessibility.Hooks
 
         public static string Describe(int tableNumber)
         {
+#if CAMP_DEMO
+            string fallback = CampDemoHooks.CampfireSpot(tableNumber);
+#else
             string fallback = $"Table {tableNumber}";
+#endif
             try
             {
                 if (GameManager.Instance == null) return fallback;
@@ -69,6 +73,9 @@ namespace MonsterPromAccessibility.Hooks
                 return string.IsNullOrEmpty(playerName) ? id : EventHooks.StripNguiMarkup(playerName);
             }
 
+#if CAMP_DEMO
+            return CampDemoHooks.CharacterName(id);
+#else
             ELanguage language = GeneralManager.Instance != null ? GeneralManager.Instance.GameLanguage : ELanguage.English;
             string english;
             if (language == ELanguage.English && EnglishNames.TryGetValue(id, out english))
@@ -76,6 +83,7 @@ namespace MonsterPromAccessibility.Hooks
 
             string titleCase = id.Substring(0, 1) + id.Substring(1).ToLower();
             return GameConstants.GetCharacterNameInLanguage(language, titleCase);
+#endif
         }
     }
 }

@@ -14,7 +14,7 @@ namespace MonsterPromAccessibility.Hooks
     {
         private static SpeechRouter _speech;
         private static readonly PictureReader Reader = new PictureReader();
-        private static readonly Regex HasAlpha = new Regex(@"[a-zA-Z0-9]", RegexOptions.Compiled);
+        private static readonly Regex HasAlpha = new Regex(@"[a-zA-Z0-9]", RegexOptions.None);
 
         public static void Initialize(SpeechRouter speech)
         {
