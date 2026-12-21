@@ -71,7 +71,8 @@ To publish a release:
    gh release create vX.Y.Z --draft --title "Monster Prom Hub X.Y.Z" --notes-file changes-latest.md dist\MonsterPromHub.zip
    ```
 
-4. Run the **Release** workflow from the Actions tab with the same tag. It builds the installer, writes `loadstone-release.json`, and publishes the release.
+4. Run the **Release** workflow from the Actions tab with the same tag. It builds the installer, writes `loadstone-release.json` and attaches both to the draft, which stays a draft so it can be checked.
+5. To publish, run the workflow again with **publish** ticked, or publish the draft on GitHub.
 
 The installer's package files are in `loadstone-packages`, and its settings are in `installer\profile.json`. One game package, `monster-prom-games`, lists all four games (and the Monster Prom demo) as Steam apps, so the installer shows each copy you have, for example "Steam Monster Camp copy". The installer reads the package files straight from this repository, so changes to them reach players a few minutes after they're pushed.
 

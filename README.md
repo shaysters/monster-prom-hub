@@ -69,41 +69,27 @@ If you used the old Monster Prom mod's settings file, your speech output and spe
 
 ## Keys
 
-These keys work the same in all four games. None of the four games uses them, so they never trigger something in the game as well.
+g, t, o and m work the same in all four games. None of the four games uses them, so they never trigger something in the game as well. Some games keep the keys their old mod used, where the game doesn't use them itself. Where a key has no controller button, the Controller column says "None".
 
-| Keyboard | Controller | What it does |
-|---|---|---|
-| g | Left stick click | Repeat the last thing the mod said. In Monster Roadtrip it repeats the last line of dialogue. |
-| t | Right stick click | Read the current player's stats. |
-| o | None | In an online lobby, read the online code again. |
-| m | None | Open or close the mod's settings. |
-
-While you're typing in a text field, such as a name or pronouns, these letters just type and the mod ignores them.
-
-The stick clicks work on Xbox and PlayStation controllers, including the DualSense, with or without Steam Input.
-
-Some games keep the keys their old mod used, where the game doesn't use them itself:
-
-| Game | Keyboard | Controller | What it does |
+| Keyboard | Controller | Where | What it does |
 |---|---|---|---|
-| Monster Prom | r | Left bumper | Repeat the last thing the mod said. |
-| Monster Prom | e | None | Read the current player's stats. |
-| Monster Prom | c | None | Read the online code again. |
-| Monster Camp | r | None | Repeat the last thing the mod said. |
-| Monster Con | r | None | Repeat the last thing the mod said. |
-
-Monster Roadtrip has no extra keys: the game itself uses r and c. Monster Camp and Monster Con use c themselves, so the online code moved to o in every game.
-
-In Monster Roadtrip, the mod also reads what these game keys show:
-
-| Keyboard | Controller | What it shows |
-|---|---|---|
-| e | X or left bumper | The destination guide. |
-| Hold q | Hold right trigger | Your Prank Dollarz. |
-| r | Y or right bumper | Your current Prank Dares. On a controller, move through them with the right stick. |
+| g | Left stick click | All games | Repeat the last thing the mod said. In Monster Roadtrip it repeats the last line of dialogue. |
+| t | Right stick click | All games | Read the current player's stats. |
+| o | None | All games | In an online lobby, read the online code again. |
+| m | None | All games | Open or close the mod's settings. |
+| r | Left bumper | Monster Prom | Repeat the last thing the mod said. |
+| e | None | Monster Prom | Read the current player's stats. |
+| c | None | Monster Prom | Read the online code again. |
+| r | None | Monster Camp, Monster Con | Repeat the last thing the mod said. |
+| e | X or left bumper | Monster Roadtrip | The destination guide (a game key; the mod reads what it shows). |
+| Hold q | Hold right trigger | Monster Roadtrip | Your Prank Dollarz (a game key; the mod reads what it shows). |
+| r | Y or right bumper | Monster Roadtrip | Your current Prank Dares (a game key; the mod reads what it shows). On a controller, move through them with the right stick. |
 
 Notes:
 
+- While you're typing in a text field, such as a name or pronouns, these letters just type and the mod ignores them.
+- The stick clicks work on Xbox and PlayStation controllers, including the DualSense, with or without Steam Input.
+- Monster Roadtrip has no extra keys: the game itself uses r and c. Monster Camp and Monster Con use c themselves, so the online code moved to o in every game.
 - The games' own navigation, confirm and back controls work as normal. In Monster Camp, the arrow keys move through most menus, Enter confirms and Escape goes back.
 - In Monster Prom, on a controller, press Square on PlayStation or X on Xbox on the main menu to start using the menus. The game needs this; it isn't caused by the mod.
 - When you host an online match, the online code is read digit by digit.
@@ -114,7 +100,7 @@ Notes:
 
 ## Settings
 
-Press m in any of the games to open the mod's settings. Up and Down move through the list, Left and Right change a setting, and Enter or Space change it too. Home and End jump to the first and last setting, g or r repeats the current one, and Escape or m close the list. On a controller, use the d-pad, A to change, the left stick click to repeat and B to close. The game's own controls are paused while the list is open. Settings are saved by themselves, and each game keeps its own.
+Press **m** in any of the games to open the mod's settings. Up and Down move through the list, Left and Right change a setting, and Enter or Space change it too. Home and End jump to the first and last setting, g or r repeats the current one, and Escape or m close the list. On a controller, use the d-pad, A to change, the left stick click to repeat and B to close. The game's own controls are paused while the list is open. Settings are saved by themselves, and each game keeps its own.
 
 - **Speech output**: Automatic (the default) uses your screen reader if one is running, otherwise Windows speech. You can also pick one, such as NVDA, JAWS, SAPI or OneCore. Outputs that can't start right now, like a screen reader that isn't running, are skipped.
 - **Windows speech speed**: from -10 to 10, with 0 as the default. This only changes Windows speech, not your screen reader's speed.
@@ -166,4 +152,4 @@ Monster Prom, Monster Camp, Monster Roadtrip and Monster Con are made by Beautif
 
 ## For developers
 
-Build and release instructions are in [DEVELOPING.md](DEVELOPING.md).
+Build and release instructions, and how the mod works, are in [DEVELOPING.md](https://github.com/shaysters/monster-prom-hub/blob/main/DEVELOPING.md).

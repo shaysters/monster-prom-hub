@@ -8,7 +8,10 @@
 #   3. Create a draft release with the zip:
 #        gh release create vX.Y.Z --draft --title "Monster Prom Hub X.Y.Z" --notes-file changes-latest.md dist/MonsterPromHub.zip
 #   4. Run this workflow (Actions -> Release -> Run workflow) with the same tag.
-#      It adds the installer and loadstone-release.json, then publishes.
+#      It adds the installer and loadstone-release.json to the draft. The release
+#      stays a draft unless "publish" is ticked, so it can be checked first.
+#   5. To publish, run it again with "publish" ticked (or publish the draft on
+#      GitHub).
 
 name: Release
 
@@ -23,6 +26,10 @@ on:
         description: Loadstone branch, tag, or commit to build the installer and package with
         type: string
         default: master
+      publish:
+        description: Publish the release when done (leave off to keep it a draft)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -89,10 +96,16 @@ jobs:
             --notes-file changes-latest.md \
             --out dist/loadstone-release.json
           loadstone/target/release/loadstone validate dist/loadstone-release.json loadstone-packages
-      - name: Publish
+      - name: Attach the installer and manifest to the draft
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
         run: |
           gh release upload "$VERSION" dist/MonsterPromHubInstaller.exe dist/loadstone-release.json --clobber
-          gh release edit "$VERSION" --notes-file changes-latest.md --draft=false --latest
+          gh release edit "$VERSION" --notes-file changes-latest.md
+      - name: Publish
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: gh release edit "$VERSION" --draft=false --latest
