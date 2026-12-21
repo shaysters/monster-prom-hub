@@ -171,7 +171,7 @@ To report a problem or suggest something, open an issue on the [GitHub page](htt
 
 This mod was developed by [Shaysters](https://github.com/shaysters), with code written by Codex (OpenAI) and Claude (Anthropic).
 
-The Monster Roadtrip gallery descriptions and manual text, the Monster Con manual text and the Monster Con demo's picture descriptions were made by AI. The Monster Roadtrip manual was edited by Misty Rayburn.
+The picture descriptions in all the games and demos, and the manual text for Monster Roadtrip and Monster Con, were made by AI. The Monster Roadtrip manual was edited by Misty Rayburn.
 
 The installer is built with [Loadstone](https://github.com/bradjrenshaw/loadstone) by [Bradley Renshaw](https://github.com/bradjrenshaw).
 
