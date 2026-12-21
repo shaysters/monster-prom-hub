@@ -2,7 +2,9 @@
 
 All notable changes to Monster Prom Hub. Newest first.
 
-## Unreleased
+## 2.2.0
+
+All four Monster Prom games and their demos now have picture descriptions, and the Sticker Studio in Monster Roadtrip is accessible.
 
 ### Added
 

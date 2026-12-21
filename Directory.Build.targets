@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keeps the building PC's folder names (and its user name) out of the released DLLs. -->
+  <PropertyGroup>
+    <PathMap>$(MSBuildThisFileDirectory)=/monster-prom-hub/</PathMap>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

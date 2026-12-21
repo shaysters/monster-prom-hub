@@ -11,7 +11,7 @@ Monster Prom Hub is an unofficial, fan-made mod. It isn't affiliated with, endor
 - Join the Discord to chat, get help or report problems: <https://discord.gg/KNDXhztGGK>
 - Support shaysters on Ko-fi: <https://ko-fi.com/shaysters>
 
-Version 2.1.0. See [CHANGELOG.md](CHANGELOG.md) for what has changed.
+Version 2.2.0. See [CHANGELOG.md](CHANGELOG.md) for what has changed.
 
 ## Requirements
 
