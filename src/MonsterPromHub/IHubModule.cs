@@ -8,6 +8,7 @@ namespace MonsterPromHub
         Repeat,
         Stats,
         OnlineCode,
+        Pictures,
     }
 
     // One game's part of the mod: everything that reads that game's own screens. The hub loads
@@ -31,7 +32,7 @@ namespace MonsterPromHub
         void SpeakOnlineCode();
 
         // Extra keys or buttons this game keeps for an action, e.g. Roadtrip's g for Repeat.
-        // The hub already handles g, t, o, m and XInput stick clicks.
+        // The hub already handles g, t, o, i, m and XInput stick clicks.
         bool IsPressed(HubAction action);
 
         void Shutdown();

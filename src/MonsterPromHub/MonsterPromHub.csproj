@@ -44,7 +44,7 @@
       <PrismLicenses Include="..\..\Prism\LICENSES\**\*" />
     </ItemGroup>
     <Copy SourceFiles="..\..\Prism\LICENSE;..\..\Prism\NOTICE" DestinationFolder="$(HubOut)Prism" />
-    <Copy SourceFiles="$(TargetPath);..\..\Prism\prism.dll" DestinationFolder="$(HubOut)" />
+    <Copy SourceFiles="$(TargetPath);Moods.txt;..\..\Prism\prism.dll" DestinationFolder="$(HubOut)" />
     <Copy SourceFiles="@(PrismLicenses)" DestinationFiles="@(PrismLicenses->'$(HubOut)Prism\LICENSES\%(RecursiveDir)%(Filename)%(Extension)')" />
   </Target>
 

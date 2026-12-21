@@ -324,6 +324,10 @@ namespace MonsterPromAccessibility.Hooks
             Match table = _tableButtonPattern.Match(name);
             if (table.Success) return CafeteriaTableDescriber.Describe(int.Parse(table.Groups[1].Value));
 
+            // 0b. Gallery thumbnails — what the picture shows.
+            string picture = GalleryHooks.DescribeThumbnail(btn.gameObject);
+            if (picture.Length > 0) return picture;
+
             // 1. Hand-written hint — most authoritative.
             string hint;
             if (ButtonHints.TryGetValue(name, out hint)) return hint;

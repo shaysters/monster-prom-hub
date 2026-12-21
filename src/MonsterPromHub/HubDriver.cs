@@ -11,7 +11,7 @@ namespace MonsterPromHub
 
         private static int _lastFrame = -1;
         private static bool _announcedRunning;
-        private static readonly float[] LastActionTime = { -10f, -10f, -10f };
+        private static readonly float[] LastActionTime = { -10f, -10f, -10f, -10f };
 
         private void Update()
         {
@@ -73,12 +73,14 @@ namespace MonsterPromHub
             }
 
             // Read every key every frame, so a press is never counted twice or missed.
-            // g repeats, t reads stats, o reads the online code, m opens the settings. None of
+            // g repeats, t reads stats, o reads the online code, i describes the pictures on
+            // screen, m opens the settings. None of
             // the four games uses these keys (r and c were taken in some of them).
             bool m = RawInput.KeyPressed(RawInput.VK_M);
             bool g = RawInput.KeyPressed(RawInput.VK_G);
             bool t = RawInput.KeyPressed(RawInput.VK_T);
             bool o = RawInput.KeyPressed(RawInput.VK_O);
+            bool i = RawInput.KeyPressed(RawInput.VK_I);
             bool r = RawInput.KeyPressed(RawInput.VK_R); // repeats a line in the settings list only
             bool leftStick = RawInput.PadPressed(RawInput.PAD_LEFT_THUMB);
             bool rightStick = RawInput.PadPressed(RawInput.PAD_RIGHT_THUMB);
@@ -86,7 +88,7 @@ namespace MonsterPromHub
             if (typing)
             {
                 // A letter typed into a name or other text field is just that letter.
-                m = g = t = o = r = false;
+                m = g = t = o = i = r = false;
             }
 
             bool menuHadKeys = SettingsMenu.Tick(focused);
@@ -139,6 +141,11 @@ namespace MonsterPromHub
             if (Fire(HubAction.OnlineCode, o || (!typing && ModulePressed(module, HubAction.OnlineCode))))
             {
                 module.SpeakOnlineCode();
+            }
+
+            if (Fire(HubAction.Pictures, i))
+            {
+                Pictures.SpeakScreen();
             }
         }
 
