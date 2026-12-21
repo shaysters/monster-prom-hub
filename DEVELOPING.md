@@ -6,7 +6,7 @@ One BepInEx 5 plugin (32-bit) for the four Monster Prom games. The hub itself is
 
 | Path | What it is |
 |---|---|
-| `src/MonsterPromHub` | The hub, `MonsterPromHub.dll`: the BepInEx plugin, game detection, speech (Prism), the keys g, t, o, i and m, the picture descriptions, the text-field check, the settings list, the update check, and the check for the old separate mods. |
+| `src/MonsterPromHub` | The hub, `MonsterPromHub.dll`: the BepInEx plugin, game detection, speech (Prism), the keys g, t, o, i and m, the picture descriptions (`Pictures.cs`) and when they are spoken (`PictureNarrator.cs`), the text-field check, the settings list, the update check, and the check for the old separate mods. |
 | `src/Games/MonsterProm` | Monster Prom (base game, DLC, demo): `MonsterPromHub.MonsterProm.dll`. |
 | `src/Games/MonsterCamp` | Monster Camp: `MonsterPromHub.MonsterCamp.dll`. Ran on MelonLoader before the hub. |
 | `src/Games/MonsterRoadtrip` | Monster Roadtrip: `MonsterPromHub.MonsterRoadtrip.dll`. |

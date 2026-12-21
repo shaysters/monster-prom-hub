@@ -29,6 +29,7 @@ namespace MonsterPromHub
             Items.Clear();
             Items.Add(new Item { Describe = DescribeOutput, Change = ChangeOutput });
             Items.Add(new Item { Describe = DescribeRate, Change = ChangeRate });
+            Items.Add(new Item { Describe = DescribePictures, Change = ChangePictures });
             Items.Add(new Item
             {
                 Describe = () => "Announce updates: " + (Settings.HubSettings.AnnounceUpdates ? "on" : "off") + ".",
@@ -152,6 +153,24 @@ namespace MonsterPromHub
         {
             _lastLine = text;
             Hub.Speak(text, true);
+        }
+
+        private static string DescribePictures()
+        {
+            switch (Settings.HubSettings.Pictures)
+            {
+                case Settings.PictureSpeech.Everything:
+                    return "Picture descriptions while playing: places, characters, items and expressions.";
+                case Settings.PictureSpeech.NoExpressions:
+                    return "Picture descriptions while playing: places, characters and items, without expressions.";
+                default:
+                    return "Picture descriptions while playing: only when you press i.";
+            }
+        }
+
+        private static void ChangePictures(int delta)
+        {
+            Settings.HubSettings.Pictures = (Settings.PictureSpeech)(((int)Settings.HubSettings.Pictures + delta + 3) % 3);
         }
 
         private static string DescribeOutput()

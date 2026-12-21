@@ -2,6 +2,23 @@
 
 All notable changes to Monster Prom Hub. Newest first.
 
+## Unreleased
+
+Pictures are now described by themselves while you play, so you rarely need the i key.
+
+### Added
+
+- All games and demos: new places, characters, endings and story pictures are described when they appear, after the game's own words. Each is described once per playthrough.
+- All games and demos: characters' expressions are read when they change, for example "Zoe: laughing."
+- All games and demos: items, places, characters and quiz pictures are described when you move to them, as the gallery pictures already were.
+- A setting for how much is described while playing: everything, everything but expressions, or only when you press i.
+- About 650 new picture descriptions, including the title screens, the opening scenes, Monster Con's comics, Monster Roadtrip's destinations and passengers, the shops, and the maps of Monster Prom and Monster Con.
+
+### Changed
+
+- If the game's next line cuts off a description right away, the description is said again after that line.
+- i no longer describes the speaker twice when their small face is next to the text.
+
 ## 2.2.0
 
 All four Monster Prom games and their demos now have picture descriptions, and the Sticker Studio in Monster Roadtrip is accessible.

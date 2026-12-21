@@ -55,6 +55,16 @@ namespace MonsterPromHub
 
             try
             {
+                Hub.WatchKeys();
+                PictureNarrator.Tick();
+            }
+            catch (Exception e)
+            {
+                Hub.LogException("Picture descriptions", e);
+            }
+
+            try
+            {
                 UpdateCheck.Tick();
             }
             catch (Exception e)

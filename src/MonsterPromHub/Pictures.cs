@@ -30,8 +30,11 @@ namespace MonsterPromHub
         // The picture component of all four games (NGUI), found by name so the hub builds once.
         private const string SpriteTypeName = "UI2DSprite";
         private const float SeenAlpha = 0.15f;
+        // Painted this dark, a picture is a black silhouette: the game is hiding who or what it is.
+        private const float Silhouette = 0.1f;
 
-        private static readonly Regex VersionInName = new Regex(@"^(npc_.+?_\d\d)_(.+)$", RegexOptions.IgnoreCase);
+        private static readonly Regex VersionInName = new Regex(
+            @"^(npc_.+?_\d\d|(?:shop|conshop)_(?:shopkeeper|bartender)_\d\d|bartershop_shopkeeper)_(.+)$", RegexOptions.IgnoreCase);
         private static readonly Regex MoodLayer = new Regex(@"^npc_([^_]+)_mood_(.+)$", RegexOptions.IgnoreCase);
         private static readonly Regex OutfitLayer = new Regex(@"^npc_([^_]+)_", RegexOptions.IgnoreCase);
         private static readonly Regex FullMood = new Regex(@"^(.+_fullmood_[^_]+)_(.+)$", RegexOptions.IgnoreCase);
@@ -39,12 +42,20 @@ namespace MonsterPromHub
         // Behind the character in every unhappy ending of Camp and Con; said after the character,
         // so a page of them doesn't start with the same words each time.
         private const string FailureBackdrop = "background_failure";
+        // Copies of a described picture: a shop's small one, the lit one under the pointer, and one
+        // that faces the other way.
+        private static readonly string[] CopyEndings = { "_small", "_highlight" };
+        private const string SpeakerFace = "icon_npc_";
+        private const string FacingRight = "_right";
+        private const string FacingLeft = "_left";
         private static readonly string[] LanguageEndings = { "_ch", "_tc" };
 
         private static Dictionary<string, string> _pictures;
         private static Dictionary<string, string> _moods;
+        // Whether a picture has anything to say, by the game's name for it: asked several times a second.
+        private static readonly Dictionary<string, bool> Known = new Dictionary<string, bool>();
         private static Type _spriteType;
-        private static PropertyInfo _sprite, _visible, _depth, _panel;
+        private static PropertyInfo _sprite, _visible, _depth, _panel, _color;
         private static FieldInfo _alpha, _panelField;
         private static PropertyInfo _panelDepth;
 
@@ -174,22 +185,34 @@ namespace MonsterPromHub
                 }
 
                 var sprite = _sprite.GetValue(part, null) as Sprite;
-                if (sprite == null || !IsSeen(part))
+                if (sprite == null)
                 {
                     continue;
                 }
 
-                string name = Clean(sprite.name);
-                if (Describe(name).Length == 0 && !MoodLayer.IsMatch(name))
+                string given = sprite.name;
+                bool known;
+                if (!Known.TryGetValue(given, out known))
+                {
+                    string clean = Clean(given);
+                    known = Describe(clean).Length > 0 || MoodLayer.IsMatch(clean);
+                    Known[given] = known;
+                }
+
+                if (!known || !IsSeen(part))
                 {
                     continue;
                 }
+
+                string name = Clean(given);
 
                 found.Add(new Seen
                 {
                     Name = name,
                     Background = name.StartsWith("background", StringComparison.OrdinalIgnoreCase)
-                        || name.StartsWith("bg", StringComparison.OrdinalIgnoreCase),
+                        || name.StartsWith("bg", StringComparison.OrdinalIgnoreCase)
+                        // Comic panels are laid down in reading order, not from left to right.
+                        || name.StartsWith("comic_", StringComparison.OrdinalIgnoreCase),
                     Depth = Depth(part),
                     X = part.transform.position.x,
                 });
@@ -208,15 +231,19 @@ namespace MonsterPromHub
             return names;
         }
 
-        // The i key.
-        internal static void SpeakScreen()
+        internal static bool IsMoodLayer(string name)
         {
-            string text = string.Empty;
+            return MoodLayer.IsMatch(name);
+        }
+
+        // What the module says this screen shows, or empty.
+        internal static string ScreenText()
+        {
             if (ScreenSource != null)
             {
                 try
                 {
-                    text = ScreenSource() ?? string.Empty;
+                    return ScreenSource() ?? string.Empty;
                 }
                 catch (Exception e)
                 {
@@ -224,9 +251,19 @@ namespace MonsterPromHub
                 }
             }
 
+            return string.Empty;
+        }
+
+        // The i key.
+        internal static void SpeakScreen()
+        {
+            string text = ScreenText();
             if (text.Length == 0)
             {
                 List<string> names = VisibleNames(null);
+                // The speaker's small face by the text says nothing new next to the whole character.
+                names.RemoveAll(face => face.StartsWith(SpeakerFace, StringComparison.OrdinalIgnoreCase)
+                    && names.Exists(n => n.StartsWith("npc_" + face.Substring(SpeakerFace.Length) + "_", StringComparison.OrdinalIgnoreCase)));
                 if (Hub.Log != null)
                 {
                     Hub.Log.LogDebug("Pictures on screen: " + string.Join(", ", names.ToArray()));
@@ -284,7 +321,31 @@ namespace MonsterPromHub
                 }
             }
 
-            return _pictures.TryGetValue(name, out text) ? text : string.Empty;
+            if (_pictures.TryGetValue(name, out text))
+            {
+                return text;
+            }
+
+            string original = name;
+            foreach (string ending in CopyEndings)
+            {
+                original = WithoutEnding(original, ending);
+            }
+
+            if (_pictures.TryGetValue(original, out text))
+            {
+                return text;
+            }
+
+            string turned = WithoutEnding(original, FacingRight);
+            return turned != original && _pictures.TryGetValue(turned + FacingLeft, out text) ? text : string.Empty;
+        }
+
+        private static string WithoutEnding(string name, string ending)
+        {
+            return name.EndsWith(ending, StringComparison.OrdinalIgnoreCase)
+                ? name.Substring(0, name.Length - ending.Length)
+                : name;
         }
 
         private static string Clean(string name)
@@ -383,6 +444,7 @@ namespace MonsterPromHub
                     _alpha = t.GetField("finalAlpha");
                     _panel = t.GetProperty("panel");
                     _panelField = t.GetField("panel");
+                    _color = t.GetProperty("color");
 
                     if (_sprite != null)
                     {
@@ -398,6 +460,11 @@ namespace MonsterPromHub
         private static bool IsSeen(Behaviour part)
         {
             if (_alpha != null && (float)_alpha.GetValue(part) < SeenAlpha)
+            {
+                return false;
+            }
+
+            if (_color != null && ((Color)_color.GetValue(part, null)).maxColorComponent < Silhouette)
             {
                 return false;
             }

@@ -10,6 +10,7 @@ namespace MonsterPromHub.Input
     // uses. Only reacts while the game's own window is in front.
     internal static class RawInput
     {
+        internal const int VK_LBUTTON = 0x01;
         internal const int VK_RETURN = 0x0D;
         internal const int VK_SHIFT = 0x10;
         internal const int VK_CONTROL = 0x11;
@@ -81,6 +82,13 @@ namespace MonsterPromHub.Input
             {
                 return false;
             }
+        }
+
+        // The keys and buttons that move a game on.
+        internal static bool PlayKeyHeld()
+        {
+            return _padButtons != 0 || KeyHeld(VK_LBUTTON) || KeyHeld(VK_RETURN) || KeyHeld(VK_SPACE) || KeyHeld(VK_ESCAPE)
+                || KeyHeld(VK_LEFT) || KeyHeld(VK_UP) || KeyHeld(VK_RIGHT) || KeyHeld(VK_DOWN);
         }
 
         // True on the first frame a key is down.

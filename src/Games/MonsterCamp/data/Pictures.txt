@@ -989,3 +989,34 @@ player_yellow_00_default = The yellow player, a person of pure shadow, in an ora
 # Title screen
 title_bg = A forest party at night, with lanterns, string lights and a big campfire. Polly winks and holds up two drinks, while Milo the reaper pours more from a jug.
 title_bg_drinks = A forest party at night, with lanterns, string lights, a crescent moon and a crowd dancing around a big campfire. Cups stand ready on a tree stump.
+
+# On the bus and in the bar
+prologue_characters_bg_1 = Red seats in an empty school bus, forest outside the windows, in faded colours.
+prologue_characters_bg_2 = Red seats in the bus to camp, a green forest outside.
+prologue_love_bg = The long red back seat of the bus, a forest in the back window.
+prologue_aaravi = Aaravi, dark-skinned with purple hair and green eyes, shouts at a map while a ghostly genie of green smoke hovers beside her.
+prologue_altblue = A blue devilish figure in a big black witch's hat, a studded leather jacket and ripped trousers sits with crossed legs.
+prologue_altgreen = A shiny little green octopus in a cap, smiling.
+prologue_altred = A pale demon with bright red hair, bat wings and a tail, in a brown coat, a hand on the forehead.
+prologue_altyellow = A dark-haired figure in a mask and bandages, in black and orange, one foot on a skateboard.
+prologue_blue = Vicky, blue-green with black and white hair, holds her hat and gasps at a green book.
+prologue_calculester = Calculester, the white robot with a computer screen for a head, wears a flowery holiday shirt.
+prologue_dahlia = Dahlia, a muscular blue demon in a red crop top and shorts, laughs with her arms spread wide.
+prologue_damien = Damien, the red demon, grits his teeth, furious, his fists raised.
+prologue_doug = Doug, a green slime man with a skeleton inside and a sword through his head, lounges in a holiday shirt with his hands behind his head.
+prologue_fridge = A white fridge.
+prologue_green = Brian, the green zombie in his furry green jacket, slouches in his seat.
+prologue_jacqueline = Jacqueline, a girl with a carved pumpkin for a head and a yellow bow, smiles, a hand to her chin.
+prologue_joy = Joy, a pale witch with black hair, rests her face on her hand, exhausted.
+prologue_ksblue = A grinning fox boy with white hair, fox ears and a fluffy tail, in a blue waistcoat.
+prologue_ksgreen = A green-skinned mummy queen with tall black hair, gold jewellery and bandages, sits with crossed legs.
+prologue_ksred = A stocky person with brown hair completely covering the face, in a red and white sports outfit.
+prologue_ksyellow = A headless figure with a green flame burning on the neck, holding their own blond head in their lap.
+prologue_mamimi = Mamimi, with white hair and a puffy blue jacket, blows a bubble of gum and looks at her phone.
+prologue_milo = Milo, the elegant skeleton-painted reaper with white hair, takes a selfie.
+prologue_modeus = Modeus, a white-haired demon girl in a black suit and red jumper, blushes, little hearts around her.
+prologue_red = Amira, with burning orange hair and a red jacket, leans on her fist.
+prologue_whiskey = Whiskey, a muscular pink unicorn biker with a sparkling mane, in black leather, holds sunglasses and grins.
+prologue_yellow = Oz, the jet-black shadow in a yellow shirt, sits with crossed arms.
+prologue_zoe = Zoe, purple with tentacle hair and a yellow jacket, sips a drink.
+shop_bartender_00 = Juan, the magical Latino cat: a small pink cat in a starry wizard hat and cape, on top of the bar.

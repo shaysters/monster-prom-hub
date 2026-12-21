@@ -2,7 +2,7 @@
 
 Monster Prom Hub is one mod that makes all four Monster Prom games by Beautiful Glitch playable with a screen reader: Monster Prom (with its DLC), Monster Prom 2: Monster Camp, Monster Prom 3: Monster Roadtrip and Monster Prom 4: Monster Con, plus the demo of each. It works out which game it's in, and the main keys are the same in all four.
 
-It reads menus, dialogue and choices, stats and their changes, turns, shops, tables and campfire seats, the online code when you host a match, and much more in each game. It also describes the pictures: gallery pictures, endings, characters, backgrounds, items and drinks. It works with NVDA, JAWS and other Windows screen readers, and falls back to Windows' built-in voices if no screen reader is running. If your screen reader has a braille display connected, everything the mod reads goes to braille too.
+It reads menus, dialogue and choices, stats and their changes, turns, shops, tables and campfire seats, the online code when you host a match, and much more in each game. It also describes the pictures as you play: places, characters and their expressions, endings, items and drinks, and everything in the galleries. It works with NVDA, JAWS and other Windows screen readers, and falls back to Windows' built-in voices if no screen reader is running. If your screen reader has a braille display connected, everything the mod reads goes to braille too.
 
 Monster Prom Hub replaces the four separate mods: Monster Prom Accessibility, Monster Camp Accessibility, Monster Roadtrip Accessibility and Monster Con Accessibility.
 
@@ -83,7 +83,7 @@ g, t, o, i and m work the same in all four games and their demos. None of them u
 | g | Left stick click | All games | Repeat the last thing the mod said. In Monster Roadtrip it repeats the last line of dialogue. |
 | t | Right stick click | All games | Read the current player's stats. |
 | o | None | All games | In an online lobby, read the online code again. |
-| i | None | All games | Describe the pictures on screen now: the place, and who is there and how they look. With a gallery picture open, it describes that picture. In Monster Roadtrip's Sticker Studio, it describes your whole design. |
+| i | None | All games | Describe the pictures on screen now, or hear them again: the place, and who is there and how they look. With a gallery picture open, it describes that picture. In Monster Roadtrip's Sticker Studio, it describes your whole design. |
 | m | None | All games | Open or close the mod's settings. |
 | r | Left bumper | Monster Prom | Repeat the last thing the mod said. |
 | e | None | Monster Prom | Read the current player's stats. |
@@ -103,6 +103,7 @@ Notes:
 - When you host an online match, the online code is read digit by digit.
 - Tables and campfire spots say who is sitting there and how many seats are free, for example "Table 2: Vera, Liam, Shopkeeper. 1 seat free."
 - Stat changes are read as they happen, for example "Blue Charm plus 3."
+- Pictures are described by themselves, after the game's own words. A new place or character is described the first time you see it in a playthrough, and characters' expressions are read when they change, for example "Zoe: laughing." Items, places and characters you can choose are described when you move to them. The mod's settings can turn this down or off.
 - In the galleries, each picture is described when you move to it, and again in full when you open it. If a picture has variations, the variation button says only what changed.
 - In Monster Roadtrip, some gallery pictures are unlocked in the Meta-Shop.
 - In Monster Con, the schedule screen reads a short summary of the current and next stop.
@@ -132,6 +133,7 @@ Press **m** in any of the games to open the mod's settings. Up and Down move thr
 
 - **Speech output**: Automatic (the default) uses your screen reader if one is running, otherwise Windows speech. You can also pick one, such as NVDA, JAWS, SAPI or OneCore. Outputs that can't start right now, like a screen reader that isn't running, are skipped.
 - **Windows speech speed**: from -10 to 10, with 0 as the default. This only changes Windows speech, not your screen reader's speed.
+- **Picture descriptions while playing**: everything (the default); places, characters and items without expressions; or only when you press i. The galleries and the Sticker Studio are always described.
 - **Announce updates** (on by default): when a newer version of the mod is out, say so on the title screen. When it's off, the mod doesn't check for updates at all.
 
 ## Changing what the mod says

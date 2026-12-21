@@ -57,6 +57,63 @@ namespace MonsterPromHub
             {
                 Prism.Speak(text, interrupt);
             }
+
+            if (interrupt && _scene != null)
+            {
+                string cutOff = Time.realtimeSinceStartup - _sceneAt < CutOffWithin && !NewPress() ? _scene : null;
+                _scene = null;
+                SpeakAfter(cutOff, false);
+            }
+        }
+
+        private static bool _keyHeld;
+
+        private static bool NewPress()
+        {
+            return !_keyHeld && RawInput.PlayKeyHeld();
+        }
+
+        // Once per frame: whoever plays on doesn't want the last description again.
+        internal static void WatchKeys()
+        {
+            if (NewPress())
+            {
+                _scene = null;
+            }
+
+            _keyHeld = RawInput.PlayKeyHeld();
+        }
+
+        // A scene's description that the game's next line cuts off right away is said again after it.
+        private const float CutOffWithin = 1.5f;
+        private static string _scene;
+        private static float _sceneAt;
+
+        // A picture's description, after whatever is being said. It isn't "the last line", so
+        // repeating gives the game's own words.
+        internal static void SpeakAfter(string text, bool isScene)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return;
+            }
+
+            LastSpeakTime = Time.realtimeSinceStartup;
+            if (isScene)
+            {
+                _scene = text;
+                _sceneAt = LastSpeakTime;
+            }
+
+            if (Log != null)
+            {
+                Log.LogDebug("Speak picture: " + text);
+            }
+
+            if (Prism != null)
+            {
+                Prism.Speak(text, false);
+            }
         }
 
         public static void Stop()

@@ -5,6 +5,14 @@ using BepInEx;
 
 namespace MonsterPromHub.Settings
 {
+    // Which pictures are described without pressing i.
+    internal enum PictureSpeech
+    {
+        Everything,
+        NoExpressions,
+        KeyOnly,
+    }
+
     // The hub's settings, changed in the settings list (m) and saved quietly to
     // BepInEx\config\MonsterPromHub.txt. Nobody needs to open that file.
     internal static class HubSettings
@@ -19,6 +27,8 @@ namespace MonsterPromHub.Settings
 
         // Say on the title screen when a newer version is out. Off means no update check at all.
         internal static bool AnnounceUpdates = true;
+
+        internal static PictureSpeech Pictures = PictureSpeech.Everything;
 
         private static string FilePath
         {
@@ -62,6 +72,7 @@ namespace MonsterPromHub.Settings
                     "SpeechOutput=" + SpeechOutput,
                     "SpeechRate=" + SpeechRate,
                     "AnnounceUpdates=" + (AnnounceUpdates ? "on" : "off"),
+                    "Pictures=" + Pictures,
                 });
             }
             catch (Exception e)
@@ -79,6 +90,16 @@ namespace MonsterPromHub.Settings
             else if (key.Equals("AnnounceUpdates", StringComparison.OrdinalIgnoreCase))
             {
                 AnnounceUpdates = !value.Equals("off", StringComparison.OrdinalIgnoreCase);
+            }
+            else if (key.Equals("Pictures", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (PictureSpeech choice in Enum.GetValues(typeof(PictureSpeech)))
+                {
+                    if (value.Equals(choice.ToString(), StringComparison.OrdinalIgnoreCase))
+                    {
+                        Pictures = choice;
+                    }
+                }
             }
             else if (key.Equals("SpeechRate", StringComparison.OrdinalIgnoreCase))
             {
