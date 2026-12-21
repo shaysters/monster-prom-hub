@@ -6,6 +6,8 @@ It reads menus, dialogue and choices, stats and their changes, turns, shops, tab
 
 Monster Prom Hub replaces the four separate mods: Monster Prom Accessibility, Monster Camp Accessibility, Monster Roadtrip Accessibility and Monster Con Accessibility.
 
+Monster Prom Hub is an unofficial, fan-made mod. It isn't affiliated with, endorsed by or supported by Beautiful Glitch.
+
 - Join the Discord to chat, get help or report problems: <https://discord.gg/KNDXhztGGK>
 - Support shaysters on Ko-fi: <https://ko-fi.com/shaysters>
 
@@ -169,13 +171,15 @@ To report a problem or suggest something, open an issue on the [GitHub page](htt
 
 This mod was developed by [Shaysters](https://github.com/shaysters), with code written by Codex (OpenAI) and Claude (Anthropic).
 
-The Monster Roadtrip gallery descriptions and manual text, and the Monster Con manual text, were made by AI. The Monster Roadtrip manual was edited by Misty Rayburn.
+The Monster Roadtrip gallery descriptions and manual text, the Monster Con manual text and the Monster Con demo's picture descriptions were made by AI. The Monster Roadtrip manual was edited by Misty Rayburn.
 
 The installer is built with [Loadstone](https://github.com/bradjrenshaw/loadstone) by [Bradley Renshaw](https://github.com/bradjrenshaw).
 
 Speech is provided by [Prism](https://github.com/ethindp/prism) by Ethin Probst, under the MPL-2.0 license. Its license files are in the `Prism` folder.
 
-Monster Prom, Monster Camp, Monster Roadtrip and Monster Con are made by Beautiful Glitch. This mod isn't affiliated with or endorsed by Beautiful Glitch.
+Monster Prom, Monster Camp, Monster Roadtrip and Monster Con are made by Beautiful Glitch. The games, and their names, characters, art and text, belong to Beautiful Glitch and their other rights holders. This mod isn't affiliated with, endorsed by or supported by Beautiful Glitch.
+
+The mod doesn't include any of the games' code or files, and you need your own copy of a game or its demo to use it. It does include some wording from the games' manuals and pictures. The games only show that text as images, so it's there only to let a screen reader read it. The mod's MIT license covers the mod's own code, not the games' text.
 
 ## For developers
 
