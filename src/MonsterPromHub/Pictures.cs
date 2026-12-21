@@ -9,6 +9,11 @@ using UnityEngine;
 
 namespace MonsterPromHub
 {
+    // Our own kinds of callback: System.Func would keep Monster Prom's module from loading, as that
+    // game's old runtime has no System.Func in the place a newer module looks for it.
+    public delegate string PictureLookup(string name);
+    public delegate string ScreenLookup();
+
     // Descriptions of the games' pictures. Each picture on screen has a name in the game's files;
     // Games\<Game>\Pictures.txt says what each one shows, and Moods.txt names the expressions of
     // characters, which the games draw as many versions of one picture or as a separate layer.
@@ -16,11 +21,11 @@ namespace MonsterPromHub
     public static class Pictures
     {
         // A module's own descriptions by picture name, asked before Pictures.txt.
-        public static Func<string, string> FirstSource;
+        public static PictureLookup FirstSource;
 
         // What i describes when a module knows better than "everything on screen", such as an
         // open gallery picture. Null or empty means everything on screen.
-        public static Func<string> ScreenSource;
+        public static ScreenLookup ScreenSource;
 
         // The picture component of all four games (NGUI), found by name so the hub builds once.
         private const string SpriteTypeName = "UI2DSprite";
@@ -31,6 +36,9 @@ namespace MonsterPromHub
         private static readonly Regex OutfitLayer = new Regex(@"^npc_([^_]+)_", RegexOptions.IgnoreCase);
         private static readonly Regex FullMood = new Regex(@"^(.+_fullmood_[^_]+)_(.+)$", RegexOptions.IgnoreCase);
         private static readonly Regex BenchMood = new Regex(@"^(.+_bench)_mood_(.+)$", RegexOptions.IgnoreCase);
+        // Behind the character in every unhappy ending of Camp and Con; said after the character,
+        // so a page of them doesn't start with the same words each time.
+        private const string FailureBackdrop = "background_failure";
         private static readonly string[] LanguageEndings = { "_ch", "_tc" };
 
         private static Dictionary<string, string> _pictures;
@@ -93,6 +101,14 @@ namespace MonsterPromHub
         // expression layer is said right after the character.
         public static string Describe(IList<string> pictureNames)
         {
+            if (pictureNames.Count > 1 && Clean(pictureNames[0]) == FailureBackdrop)
+            {
+                var order = new List<string>(pictureNames);
+                order.RemoveAt(0);
+                order.Add(FailureBackdrop);
+                pictureNames = order;
+            }
+
             var parts = new List<string>();
             var owners = new List<string>();
             var moods = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

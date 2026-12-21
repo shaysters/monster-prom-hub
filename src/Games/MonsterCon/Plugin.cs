@@ -375,6 +375,7 @@ namespace MonsterConAccessibilityMod
             }
 
             return objectName.IndexOf("UI Root", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   objectName == "DarkBG" ||
                    objectName.IndexOf("DummyButton", StringComparison.OrdinalIgnoreCase) >= 0 ||
                    objectName.IndexOf("FakeButton", StringComparison.OrdinalIgnoreCase) >= 0 ||
                    objectName.IndexOf("ColliderBlocker", StringComparison.OrdinalIgnoreCase) >= 0 ||

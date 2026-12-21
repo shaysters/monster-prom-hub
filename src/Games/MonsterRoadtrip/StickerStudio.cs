@@ -301,9 +301,17 @@ namespace RoadtripAccessibilityProbe
         // The first few words of a sticker's description, to mention it by.
         private static string ShortName(StickerWidget sticker)
         {
-            string text = Name(sticker).Split(',', '.', ';')[0];
-            string[] words = text.Split(' ');
-            return words.Length > 6 ? string.Join(" ", words.Take(6).ToArray()) : text;
+            string text = Name(sticker).Split(',', '.', ';', ':')[0];
+            foreach (string joint in new[] { " with ", " holding ", " wearing ", " and ", " in ", " on " })
+            {
+                int cut = text.IndexOf(joint, StringComparison.Ordinal);
+                if (cut > 7)
+                {
+                    text = text.Substring(0, cut);
+                }
+            }
+
+            return text;
         }
 
         private static Rect Box(UI2DSprite sprite)
@@ -410,7 +418,7 @@ namespace RoadtripAccessibilityProbe
             List<StickerWidget> all = Stickers(c);
             if (all.Count == 0)
             {
-                return text + " No stickers yet.";
+                return text + " No stickers.";
             }
 
             text += all.Count == 1 ? " One sticker." : " " + all.Count + " stickers, from the back to the front.";

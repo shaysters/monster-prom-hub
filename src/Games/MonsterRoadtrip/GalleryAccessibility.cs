@@ -75,7 +75,12 @@ namespace RoadtripAccessibilityProbe
             if (Is(panel.rightButton, go)) return "Next picture";
             if (Is(panel.leftButton, go)) return "Previous picture";
             if (Is(panel.fullscreenButton, go)) return "Full screen";
-            if (Is(panel.closeButton, go)) return "Close picture";
+            if (Is(panel.closeButton, go))
+            {
+                // It gets focus when a picture opens; the picture's description comes first.
+                return Plugin.Speech.WasRecentSource("gallery:read", 1f) ? null : "Close picture";
+            }
+
             if (panel.benchPcVariationButton != null)
             {
                 if (Is(panel.benchPcVariationButton.variationAdvanceButton, go)) return "Player: next";
@@ -252,8 +257,14 @@ namespace RoadtripAccessibilityProbe
         private static string Words(GalleryImageData data, List<string> names)
         {
             string words = Pictures.Describe(names);
-            return words.Length > 0 || data == null ? words
-                : UiTextUtility.ManualGalleryDescription(Traverse.Create(data).Method("GetId").GetValue<string>(), names.Count > 0 ? names[0] : string.Empty);
+            if (data == null || names.Count > 0 && Pictures.Describe(names[0]).Length > 0)
+            {
+                return words;
+            }
+
+            // The other layers may have words of their own, but the picture itself doesn't.
+            string whole = UiTextUtility.ManualGalleryDescription(Traverse.Create(data).Method("GetId").GetValue<string>(), names.Count > 0 ? names[0] : string.Empty);
+            return ((whole ?? string.Empty) + " " + words).Trim();
         }
 
         private static string Joined(List<string> parts)
@@ -386,10 +397,9 @@ namespace RoadtripAccessibilityProbe
         private static string OpenWords(bool newPicture)
         {
             List<string> names = OpenNames();
-            string words = newPicture ? Reader.All(names) : Pictures.Describe(names);
-            if (words.Length > 0)
+            if (newPicture)
             {
-                return words;
+                Reader.All(names);
             }
 
             var image = Traverse.Create(_manager).Method("GetCurrentFocusGalleryImage").GetValue<GalleryImage>();
@@ -480,9 +490,8 @@ namespace RoadtripAccessibilityProbe
                     Add(parts, OpenWords(true));
                     if (parts.Count == 0) parts.Add("Picture without a description");
 
-                    string[] variations = panel.variationButtons.Where(b => b.buttonGameObject.activeInHierarchy)
-                        .Select(b => VariationName(b.variationNameLabel)).ToArray();
-                    if (variations.Length > 0) parts.Add("Variations: " + string.Join(", ", variations));
+                    int variations = panel.variationButtons.Count(b => b.buttonGameObject.activeInHierarchy);
+                    if (variations > 0) parts.Add(variations == 1 ? "Has variations" : "Has variations of " + variations + " things");
                     Speak(Joined(parts), true);
                 });
             }

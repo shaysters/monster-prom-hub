@@ -11,6 +11,7 @@ namespace RoadtripAccessibilityProbe
     internal static partial class StickerStudio
     {
         private static bool _undone, _adding, _toldKeys;
+        private static string _designFile, _designText;
         private static readonly HashSet<StickerToolbarMode> ToldTools = new HashSet<StickerToolbarMode>();
 
         internal static void Install(Harmony harmony)
@@ -303,7 +304,9 @@ namespace RoadtripAccessibilityProbe
             }
         }
 
-        // Saving: the design's description goes beside its picture, under the same name.
+        // Saving: the design's description goes beside its picture, under the same name. It's
+        // written once the picture is there, because the game numbers the first design by
+        // whether the folder exists yet.
         [HarmonyPatch(typeof(StickerSceneController), "OnConfirmDone")]
         private static class SavePatch
         {
@@ -314,8 +317,8 @@ namespace RoadtripAccessibilityProbe
                     Traverse t = Traverse.Create(__instance);
                     string folder = t.Field("creationsPath").GetValue<string>();
                     string name = "StickerCreation_" + t.Method("GetNewCreationFileNameNumber").GetValue<int>().ToString("0000") + ".txt";
-                    Directory.CreateDirectory(folder);
-                    File.WriteAllText(Path.Combine(folder, name), DesignSummary());
+                    _designFile = Path.Combine(folder, name);
+                    _designText = DesignSummary();
                 });
             }
         }
@@ -323,7 +326,19 @@ namespace RoadtripAccessibilityProbe
         [HarmonyPatch(typeof(StickerUIManager), "GoToFocusUserCreatedImageLastOne")]
         private static class SavedPatch
         {
-            private static void Prefix() { Speak("Design saved.", true); }
+            private static void Prefix()
+            {
+                Patching.Guard("Saving a design", () =>
+                {
+                    if (_designFile != null && File.Exists(Path.ChangeExtension(_designFile, ".jpg")))
+                    {
+                        File.WriteAllText(_designFile, _designText);
+                    }
+
+                    _designFile = null;
+                });
+                Speak("Design saved.", true);
+            }
         }
 
         [HarmonyPatch(typeof(StickerUIManager), "GoToFocusUserCreatedImage")]

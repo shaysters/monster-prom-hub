@@ -188,12 +188,14 @@ namespace MonsterPromAccessibility.Hooks
             {
                 __result = ReadAfter(__instance, __result);
             }
+        }
 
-            private static IEnumerator ReadAfter(GalleryManager g, IEnumerator slide)
-            {
-                while (slide.MoveNext()) yield return slide.Current;
-                if (_speech != null) _speech.Speak(PageSummary(g) + " " + ChecklistPage(g));
-            }
+        // Kept outside the patch class: Harmony reads the attributes of every method in one, and
+        // this game's old runtime doesn't know the attribute the compiler puts on a "yield" method.
+        private static IEnumerator ReadAfter(GalleryManager g, IEnumerator slide)
+        {
+            while (slide.MoveNext()) yield return slide.Current;
+            if (_speech != null) _speech.Speak(PageSummary(g) + " " + ChecklistPage(g));
         }
 
         // A picture opens: the game's own text for it (the artist, a note), then what it shows.

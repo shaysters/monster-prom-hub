@@ -421,7 +421,7 @@ namespace GameMod.Toolkit.Hooks
                     var variations = panel.variationButtons.Where(b => b.buttonGameObject.activeInHierarchy).Select(VariationName).ToArray();
                     if (variations.Length > 0)
                     {
-                        parts.Add("Variations: " + string.Join(", ", variations));
+                        parts.Add(variations.Length == 1 && variations[0] == "Variation" ? "Has variations" : "Variations: " + string.Join(", ", variations));
                     }
 
                     Speak(string.Join(" ", parts.Select(Ended)), "GalleryUIManager.SetFocusImage", true);
