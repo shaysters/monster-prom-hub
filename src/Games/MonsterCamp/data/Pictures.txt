@@ -985,3 +985,7 @@ player_blue_00_default = The blue player, with pale blue stitched skin and wavy 
 player_green_00_default = The green player, a green zombie with short black hair, in a green jacket with a furry collar.
 player_red_00_default = The red player, with dark skin and burning orange hair, in a red cropped jacket, black dress and high boots.
 player_yellow_00_default = The yellow player, a person of pure shadow, in an orange waistcoat, with a little shadow creature on one arm.
+
+# Title screen
+title_bg = A forest party at night, with lanterns, string lights and a big campfire. Polly winks and holds up two drinks, while Milo the reaper pours more from a jug.
+title_bg_drinks = A forest party at night, with lanterns, string lights, a crescent moon and a crowd dancing around a big campfire. Cups stand ready on a tree stump.

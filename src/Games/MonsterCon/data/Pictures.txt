@@ -1530,3 +1530,7 @@ icon_npc_wizardrpg = The wizard from the role-playing game, with a white beard a
 icon_npc_wolfchauffeur = The wolf driver, a wolf in a chauffeur's cap.
 icon_npc_wolfpack = The wolf pack, a grinning brown-haired man with fangs.
 icon_npc_wolves = The wolves, a dark curled-up wolf shape.
+
+# Title screen
+con_title_bg = Zoe, with her purple tentacle hair, sits at her desk at night under a red lamp, drawing with a dreamy smile. Around her are books, pens, a mug and shelves of figurines.
+title_demo_bg = Zoe, Doug and April at the convention, loaded with shopping bags. Zoe holds up an orange plush with a tentacle, eyes sparkling; Doug, the green slime man, has a sword through his head; April the clown hugs a black plush, surrounded by hearts.

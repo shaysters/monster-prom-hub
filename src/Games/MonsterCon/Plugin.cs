@@ -47,6 +47,7 @@ namespace MonsterConAccessibilityMod
 #else
                 GalleryAccessibility.Initialize();
 #endif
+                MonsterPromHub.Pictures.ScreenSource = DescribeScreen;
                 gameObject.AddComponent<RuntimeScanner>();
 
                 SceneManager.sceneLoaded += OnSceneLoaded;
@@ -101,6 +102,25 @@ namespace MonsterConAccessibilityMod
             {
                 Log.LogError("Harmony delayed patch install failed: " + ex);
             }
+        }
+
+        // For the i key. The title screen's art is an animation, not a picture with a name.
+        private static string DescribeScreen()
+        {
+            if (SceneManager.GetActiveScene().name.StartsWith("Title"))
+            {
+#if CON_DEMO
+                return MonsterPromHub.Pictures.Describe("title_demo_bg");
+#else
+                return MonsterPromHub.Pictures.Describe("con_title_bg");
+#endif
+            }
+
+#if CON_DEMO
+            return string.Empty;
+#else
+            return GalleryAccessibility.DescribeOpenPicture();
+#endif
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)

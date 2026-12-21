@@ -1620,3 +1620,8 @@ souvenirshop_shopkeeper_00_orly = Valerie, at the shop counter, gives you a sly 
 turn_camp = A little white figure as a scout, in a green cap, in front of a green tent.
 turn_campfire = A little white figure on a log roasts a marshmallow over a fire.
 turn_prom = A little white figure lies in the grass and looks up at the moon and stars.
+
+# Title screen
+roadtrip_title_bg = A red convertible parked in an orange desert canyon, under a pink sky with swirling yellow clouds.
+roadtrip_title_bg_vicky = Vicky sits on the bonnet of the car with a blue backpack, chin in her hands, eyes closed, smiling as the wind blows her hair.
+roadtrip_title_bg_polly = Polly sits relaxed on the bonnet of the car with the luggage, eyes closed, one arm resting on her knee.

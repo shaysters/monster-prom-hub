@@ -23,7 +23,6 @@ namespace MonsterConAccessibilityMod
 
         internal static void Initialize()
         {
-            Pictures.ScreenSource = DescribeOpenPicture;
         }
 
         // What a button or picture of the gallery says when it gets focus: empty for anything
@@ -386,7 +385,7 @@ namespace MonsterConAccessibilityMod
                 || _manager.fullscreenPanel != null && _manager.fullscreenPanel.container.activeInHierarchy;
         }
 
-        private static string DescribeOpenPicture()
+        internal static string DescribeOpenPicture()
         {
             if (_manager == null)
             {
