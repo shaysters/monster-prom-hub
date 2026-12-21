@@ -42,6 +42,7 @@ namespace MonsterConAccessibilityMod
                 Log.LogInfo("Process pointer size: " + IntPtr.Size + " bytes.");
                 Speech = new SpeechBridge(Log);
                 Speech.Initialize();
+                GalleryAccessibility.Initialize();
                 gameObject.AddComponent<RuntimeScanner>();
 
                 SceneManager.sceneLoaded += OnSceneLoaded;
@@ -220,8 +221,13 @@ namespace MonsterConAccessibilityMod
                     return;
                 }
 
-                string text = UiTextReader.DescribeObject(focusedObject);
-                text = TitleMenuAccessibility.DecorateFocus(focusedObject, text);
+                string text = GalleryAccessibility.Describe(focusedObject);
+                if (text != null && text.Length == 0)
+                {
+                    text = UiTextReader.DescribeObject(focusedObject);
+                    text = TitleMenuAccessibility.DecorateFocus(focusedObject, text);
+                }
+
                 if (!string.IsNullOrEmpty(text))
                 {
                     float now = Time.realtimeSinceStartup;
