@@ -1,4 +1,4 @@
-The four Monster Prom mods are now one mod, Monster Prom Hub. Everything each of them read is still read.
+The four Monster Prom mods are now one mod, Monster Prom Hub. Everything each of them read is still read. The version number carries on from the four mods' 1.x versions, so their installers see Monster Prom Hub as an update.
 
 ### Added
 

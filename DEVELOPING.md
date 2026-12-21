@@ -8,7 +8,7 @@ One BepInEx 5 plugin (32-bit) for the four Monster Prom games. The hub itself is
 |---|---|
 | `src/MonsterPromHub` | The hub, `MonsterPromHub.dll`: the BepInEx plugin, game detection, speech (Prism), the keys r, t, c and m, the settings list, the update check, and the check for the old separate mods. |
 | `src/Games/MonsterProm` | Monster Prom (base game, DLC, demo): `MonsterPromHub.MonsterProm.dll`. |
-| `src/Games/MonsterCamp` | Monster Camp: `MonsterPromHub.MonsterCamp.dll`. Ran on MelonLoader before 1.0.0. |
+| `src/Games/MonsterCamp` | Monster Camp: `MonsterPromHub.MonsterCamp.dll`. Ran on MelonLoader before the hub. |
 | `src/Games/MonsterRoadtrip` | Monster Roadtrip: `MonsterPromHub.MonsterRoadtrip.dll`. |
 | `src/Games/MonsterCon` | Monster Con: `MonsterPromHub.MonsterCon.dll`. |
 | `src/Games/<Game>/data` | The module's text files, copied to `Games/<Game>/`. |
@@ -73,7 +73,7 @@ To publish a release:
 
 The installer's package files are in `loadstone-packages`, and its settings are in `installer\profile.json`. One game package, `monster-prom-games`, lists all four games (and the Monster Prom demo) as Steam apps, so the installer shows each copy you have, for example "Steam Monster Camp copy". The installer reads the package files straight from this repository, so changes to them reach players a few minutes after they're pushed.
 
-The four old repositories' package files point at this repository's releases (`"source": "github:shaysters/monster-prom-hub"`), so their old installers install Monster Prom Hub.
+The four old repositories' package files point at this repository's releases (`"source": "github:shaysters/monster-prom-hub"`), so their old installers install Monster Prom Hub. Those installers compare release versions with the old mods' versions (up to 1.1.4), which is why the hub started at 2.0.0.
 
 ## Checking a game update
 
