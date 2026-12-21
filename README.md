@@ -74,7 +74,7 @@ If you used the old Monster Prom mod's settings file, your speech output and spe
 
 ## Keys
 
-g, t, o and m work the same in all four games. None of the four games uses them, so they never trigger something in the game as well. Some games keep the keys their old mod used, where the game doesn't use them itself. Where a key has no controller button, the Controller column says "None".
+g, t, o and m work the same in all four games and their demos. None of them uses these keys, so they never trigger something in the game as well. Some games keep the keys their old mod used, where the game doesn't use them itself. Where a key has no controller button, the Controller column says "None".
 
 | Keyboard | Controller | Where | What it does |
 |---|---|---|---|
