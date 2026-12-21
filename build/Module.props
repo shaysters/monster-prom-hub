@@ -1,0 +1,61 @@
+<Project>
+  <!-- Shared settings for the four game modules. Each module imports Games.props, then sets
+       GameId, GameManaged and TargetFramework before importing this. -->
+
+  <PropertyGroup>
+    <AssemblyName>MonsterPromHub.$(GameId)</AssemblyName>
+    <LangVersion Condition="'$(LangVersion)' == ''">7.3</LangVersion>
+    <Nullable>disable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="data\**" />
+    <None Remove="data\**" />
+    <ProjectReference Include="..\..\MonsterPromHub\MonsterPromHub.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+    <Reference Include="BepInEx">
+      <HintPath>$(BepInExCore)\BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(BepInExCore)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(GameManaged)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp-firstpass" Condition="Exists('$(GameManaged)\Assembly-CSharp-firstpass.dll')">
+      <HintPath>$(GameManaged)\Assembly-CSharp-firstpass.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(GameManaged)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(GameManaged)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Any of the game's other Unity modules a project names in UnityModules. -->
+  <ItemGroup>
+    <Reference Include="@(UnityModules)">
+      <HintPath>$(GameManaged)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- The module goes to Games\, its text files to Games\<GameId>\. -->
+  <Target Name="CopyToHub" AfterTargets="Build">
+    <ItemGroup>
+      <ModuleData Include="data\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(HubOut)Games" />
+    <Copy SourceFiles="@(ModuleData)" DestinationFiles="@(ModuleData->'$(HubOut)Games\$(GameId)\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+</Project>

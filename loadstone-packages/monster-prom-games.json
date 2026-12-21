@@ -1,0 +1,25 @@
+{
+  "manifestVersion": 1,
+  "kind": "game",
+  "id": "monster-prom-games",
+  "name": "Monster Prom games",
+  "detect": {
+    "steam": [
+      { "appId": 743450, "dirName": "Monster Prom", "name": "Monster Prom" },
+      { "appId": 1276400, "dirName": "Monster Prom Demo", "name": "Monster Prom demo" },
+      { "appId": 1140270, "dirName": "Monster Prom 2 - Monster Camp", "name": "Monster Camp" },
+      { "appId": 1665190, "dirName": "Monster Prom 3 - Monster Roadtrip", "name": "Monster Roadtrip" },
+      { "appId": 2869860, "dirName": "Monster Prom 4 - Monster Con", "name": "Monster Con" }
+    ],
+    "markers": [
+      "MonsterProm.exe",
+      "MonsterPromDemo.exe",
+      "MonsterCamp.exe",
+      "MonsterRoadtrip.exe",
+      "MonsterCon.exe"
+    ]
+  },
+  "userData": {
+    "windows": "${localLow}/Beautiful Glitch"
+  }
+}

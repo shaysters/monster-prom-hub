@@ -1,0 +1,97 @@
+using System;
+using BepInEx.Logging;
+using MonsterPromHub.Input;
+using MonsterPromHub.Speech;
+using UnityEngine;
+
+namespace MonsterPromHub
+{
+    // What the game modules use from the hub: speech, where their files are, and the log.
+    public static class Hub
+    {
+        public const string Name = "Monster Prom Hub";
+        public const string Version = "1.0.0";
+
+        public static ManualLogSource Log { get; internal set; }
+
+        // BepInEx\plugins\MonsterPromHub
+        public static string Folder { get; internal set; }
+
+        // BepInEx\plugins\MonsterPromHub\Games\<Game>: the module's own text files.
+        public static string GameFolder { get; internal set; }
+
+        // MonsterProm, MonsterCamp, MonsterRoadtrip or MonsterCon.
+        public static string GameId { get; internal set; }
+
+        // The game's name as spoken, e.g. "Monster Con".
+        public static string GameName { get; internal set; }
+
+        // True while the hub's settings list is open (the game's own input is paused then).
+        public static bool SettingsOpen { get { return SettingsMenu.IsOpen; } }
+
+        // Every line spoken since the game started, and when the last one was.
+        public static int SpeakCount { get; private set; }
+        public static float LastSpeakTime { get; private set; } = -1000f;
+        public static string LastSpoken { get; private set; } = string.Empty;
+
+        internal static PrismOutput Prism;
+        internal static IHubModule Module;
+
+        public static void Speak(string text, bool interrupt)
+        {
+            if (string.IsNullOrEmpty(text) || text.Trim().Length == 0)
+            {
+                return;
+            }
+
+            LastSpoken = text;
+            LastSpeakTime = Time.realtimeSinceStartup;
+            SpeakCount++;
+
+            // Shown only when BepInEx's Debug log level is turned on, for bug reports.
+            if (Log != null)
+            {
+                Log.LogDebug("Speak" + (interrupt ? "!" : "") + ": " + text);
+            }
+            if (Prism != null)
+            {
+                Prism.Speak(text, interrupt);
+            }
+        }
+
+        public static void Stop()
+        {
+            if (Prism != null)
+            {
+                Prism.Stop();
+            }
+        }
+
+        // The speech output in use, e.g. "NVDA" or "SAPI".
+        public static string OutputName
+        {
+            get { return Prism != null ? Prism.BackendName : "none"; }
+        }
+
+        public static bool GameWindowInFront()
+        {
+            return Application.isFocused && RawInput.GameWindowInFront();
+        }
+
+        // Runs the hub's keys, the module and the update check once a frame. The hub calls it from
+        // its own object; a module may call it too from a game patch that is sure to run every
+        // frame (Monster Con's SceneController.Update), and the second call in a frame does nothing.
+        public static void Tick()
+        {
+            HubDriver.Tick();
+        }
+
+        internal static void LogException(string where, Exception e)
+        {
+            if (Log != null)
+            {
+                Log.LogWarning(where + " failed: " + e);
+            }
+        }
+    }
+}

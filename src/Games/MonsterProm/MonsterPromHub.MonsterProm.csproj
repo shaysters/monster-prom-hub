@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Monster Prom runs Unity 2017.4 on the old .NET 2.0-style Mono. This module targets net46
+       exactly as the Monster Prom mod always did (proven to load there); keep to APIs that old
+       Mono has. -->
+  <PropertyGroup>
+    <GameId>MonsterProm</GameId>
+    <TargetFramework>net46</TargetFramework>
+    <RootNamespace>MonsterPromAccessibility</RootNamespace>
+  </PropertyGroup>
+
+  <Import Project="..\..\..\build\Games.props" />
+  <PropertyGroup>
+    <GameManaged>$(MonsterPromManaged)</GameManaged>
+  </PropertyGroup>
+
+  <Import Project="..\..\..\build\Module.props" />
+</Project>

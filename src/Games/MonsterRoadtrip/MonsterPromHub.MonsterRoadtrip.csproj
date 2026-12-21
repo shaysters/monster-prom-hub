@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GameId>MonsterRoadtrip</GameId>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>RoadtripAccessibilityProbe</RootNamespace>
+  </PropertyGroup>
+
+  <Import Project="..\..\..\build\Games.props" />
+  <PropertyGroup>
+    <GameManaged>$(MonsterRoadtripManaged)</GameManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <UnityModules Include="UnityEngine.ImageConversionModule;UnityEngine.UnityWebRequestModule;UnityEngine.InputLegacyModule" />
+  </ItemGroup>
+
+  <Import Project="..\..\..\build\Module.props" />
+</Project>

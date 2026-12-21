@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GameId>MonsterCon</GameId>
+    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>MonsterConAccessibilityMod</RootNamespace>
+  </PropertyGroup>
+
+  <Import Project="..\..\..\build\Games.props" />
+  <PropertyGroup>
+    <GameManaged>$(MonsterConManaged)</GameManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <UnityModules Include="UnityEngine.UnityWebRequestModule;UnityEngine.PhysicsModule;UnityEngine.InputLegacyModule" />
+  </ItemGroup>
+
+  <Import Project="..\..\..\build\Module.props" />
+</Project>

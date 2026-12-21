@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The shared core. It loads in all four games, so it targets .NET 3.5 (Monster Prom's
+       old Mono) and uses only Unity APIs that exist from Unity 2017.4 to 2022.3. Keys are read
+       from Windows and XInput directly, because Unity's Input class lives in a different
+       assembly in Unity 2017 (InputModule) than in 2019 and later (InputLegacyModule). -->
+  <Import Project="..\..\build\Games.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net35</TargetFramework>
+    <AssemblyName>MonsterPromHub</AssemblyName>
+    <RootNamespace>MonsterPromHub</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx">
+      <HintPath>$(BepInExCore)\BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(BepInExCore)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(MonsterPromManaged)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(MonsterPromManaged)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestModule">
+      <HintPath>$(MonsterPromManaged)\UnityEngine.UnityWebRequestModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- The hub, prism.dll and Prism's license files go to the top of the hub folder. -->
+  <Target Name="CopyToHub" AfterTargets="Build">
+    <ItemGroup>
+      <PrismLicenses Include="..\..\Prism\LICENSES\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="..\..\Prism\LICENSE;..\..\Prism\NOTICE" DestinationFolder="$(HubOut)Prism" />
+    <Copy SourceFiles="$(TargetPath);..\..\Prism\prism.dll" DestinationFolder="$(HubOut)" />
+    <Copy SourceFiles="@(PrismLicenses)" DestinationFiles="@(PrismLicenses->'$(HubOut)Prism\LICENSES\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+
+</Project>

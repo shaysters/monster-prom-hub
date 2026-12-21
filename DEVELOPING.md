@@ -1,0 +1,80 @@
+# Monster Prom Hub: developer notes
+
+One BepInEx 5 plugin (32-bit) for the four Monster Prom games. The hub itself is game-neutral; each game's own code is a module that the hub loads when it finds that game.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `src/MonsterPromHub` | The hub, `MonsterPromHub.dll`: the BepInEx plugin, game detection, speech (Prism), the keys r, t, c and m, the settings list, the update check, and the check for the old separate mods. |
+| `src/Games/MonsterProm` | Monster Prom (base game, DLC, demo): `MonsterPromHub.MonsterProm.dll`. |
+| `src/Games/MonsterCamp` | Monster Camp: `MonsterPromHub.MonsterCamp.dll`. Ran on MelonLoader before 1.0.0. |
+| `src/Games/MonsterRoadtrip` | Monster Roadtrip: `MonsterPromHub.MonsterRoadtrip.dll`. |
+| `src/Games/MonsterCon` | Monster Con: `MonsterPromHub.MonsterCon.dll`. |
+| `src/Games/<Game>/data` | The module's text files, copied to `Games/<Game>/`. |
+| `build/Games.props` | Where the four games are installed. |
+| `build/Module.props` | Shared build settings for the modules. |
+| `loadstone-packages`, `installer` | The Loadstone installer's package files and profile. |
+
+The built mod (`bin/MonsterPromHub`, and `MonsterPromHub/` in the release zip) goes into `BepInEx\plugins`:
+
+```
+MonsterPromHub/
+  MonsterPromHub.dll        the hub
+  prism.dll                 speech
+  Prism/                    Prism's license files
+  Games/
+    MonsterPromHub.<Game>.dll
+    <Game>/...              that module's text files
+```
+
+## How it fits together
+
+- BepInEx loads only `MonsterPromHub.dll` as a plugin. The modules don't contain BepInEx plugins, so BepInEx leaves them alone; the hub loads the one for the running game (by .exe name) with `Assembly.LoadFrom` and creates its `IHubModule`.
+- The hub targets .NET 3.5 and uses only Unity APIs that exist from Unity 2017.4 (Monster Prom) to 2022.3 (Monster Con). Keys come straight from Windows (`GetAsyncKeyState`) and XInput, because Unity's `Input` class is in `UnityEngine.InputModule` in 2017 and `UnityEngine.InputLegacyModule` from 2019.
+- Each module targets what its game's Mono runs, and compiles against its own game's `Assembly-CSharp.dll`. Monster Prom's old Mono can't `[DllImport]` `prism.dll`, so the hub binds Prism's exports with `GetProcAddress`; modules never touch Prism and call `Hub.Speak`.
+- The hub runs on a hidden object of its own, because some of these games stop updating BepInEx's manager object. Monster Con's module also calls `Hub.Tick()` from a game patch; a second call in a frame does nothing.
+- A module's `IsPressed` adds the keys that game kept from before the hub (Monster Prom's e and left bumper, Roadtrip's g), and Unity's or Rewired's view of the stick clicks for controllers that aren't XInput pads. Each module keeps its own rules for what Repeat repeats.
+- While the settings list is open, the hub switches off Rewired's keyboard and joysticks and NGUI's `UICamera` keyboard and controller input by reflection (all four games use both), and puts them back when the list closes.
+
+## Building
+
+You need the .NET SDK (version 6 or later) and all four games installed, because each module compiles against its own game's files. BepInEx's files come from Monster Prom's folder (`BepInExCore` in `build/Games.props`).
+
+```
+dotnet build MonsterPromHub.sln -c Release
+```
+
+If the games aren't in the default Steam folder, add `-p:SteamCommon="<steamapps\common folder>"`, or set `MonsterPromDir`, `MonsterCampDir`, `MonsterRoadtripDir` or `MonsterConDir` one by one. The built mod is in `bin\MonsterPromHub`.
+
+To hear every spoken line in the log, set `LogLevels = All` under `[Logging.Disk]` in the game's `BepInEx\config\BepInEx.cfg`; lines then show as `Speak: ...`.
+
+## Packaging and releasing
+
+Build the release zip into `dist\MonsterPromHub.zip`:
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\package-release.ps1
+```
+
+Add `-SteamCommon "<steamapps\common folder>"` if the games aren't in the default Steam folder.
+
+To publish a release:
+
+1. Update the version in `src/MonsterPromHub/Hub.cs`, `README.md`, `changes-latest.md` and `CHANGELOG.md`.
+2. Build the zip.
+3. Create a draft GitHub release with the zip attached:
+
+   ```
+   gh release create vX.Y.Z --draft --title "Monster Prom Hub X.Y.Z" --notes-file changes-latest.md dist\MonsterPromHub.zip
+   ```
+
+4. Run the **Release** workflow from the Actions tab with the same tag. It builds the installer, writes `loadstone-release.json`, and publishes the release.
+
+The installer's package files are in `loadstone-packages`, and its settings are in `installer\profile.json`. One game package, `monster-prom-games`, lists all four games (and the Monster Prom demo) as Steam apps, so the installer shows each copy you have, for example "Steam Monster Camp copy". The installer reads the package files straight from this repository, so changes to them reach players a few minutes after they're pushed.
+
+The four old repositories' package files point at this repository's releases (`"source": "github:shaysters/monster-prom-hub"`), so their old installers install Monster Prom Hub.
+
+## Checking a game update
+
+When a game updates on Steam, decompile its new `Assembly-CSharp.dll` (ilspycmd), compare it with the previous one, and check the types, methods and fields the module patches or reads by name. Then rebuild that module.

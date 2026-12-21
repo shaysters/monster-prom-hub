@@ -1,0 +1,156 @@
+# Monster Prom Hub
+
+Monster Prom Hub is one mod that makes all four Monster Prom games by Beautiful Glitch playable with a screen reader: Monster Prom (with its DLC and the demo), Monster Prom 2: Monster Camp, Monster Prom 3: Monster Roadtrip and Monster Prom 4: Monster Con. It works out which game it's in, and the main keys are the same in all four.
+
+It reads menus, dialogue and choices, stats and their changes, turns, shops, tables and campfire seats, the online code when you host a match, and much more in each game. It works with NVDA, JAWS and other Windows screen readers, and falls back to Windows' built-in voices if no screen reader is running. If your screen reader has a braille display connected, everything the mod reads goes to braille too.
+
+Monster Prom Hub replaces the four separate mods: Monster Prom Accessibility, Monster Camp Accessibility, Monster Roadtrip Accessibility and Monster Con Accessibility.
+
+- Join the Discord to chat, get help or report problems: <https://discord.gg/KNDXhztGGK>
+- Support shaysters on Ko-fi: <https://ko-fi.com/shaysters>
+
+Version 1.0.0. See [CHANGELOG.md](CHANGELOG.md) for what has changed.
+
+## Requirements
+
+- Windows 10 or later, and one or more of the games for Windows, from Steam or GOG:
+  - Monster Prom: [Steam](https://store.steampowered.com/app/743450/Monster_Prom/), [GOG](https://www.gog.com/game/monster_prom)
+  - Monster Prom 2: Monster Camp: [Steam](https://store.steampowered.com/app/1140270/Monster_Prom_2_Monster_Camp/), [GOG](https://www.gog.com/en/game/monster_prom_2_monster_camp)
+  - Monster Prom 3: Monster Roadtrip: [Steam](https://store.steampowered.com/app/1665190/Monster_Prom_3_Monster_Roadtrip/), [GOG](https://www.gog.com/en/game/monster_prom_3_monster_roadtrip)
+  - Monster Prom 4: Monster Con: [Steam](https://store.steampowered.com/app/2869860/Monster_Prom_4_Monster_Con/), [GOG](https://www.gog.com/en/game/monster_prom_4_monster_con)
+- A screen reader such as NVDA or JAWS (optional; without one, the mod uses Windows' built-in speech).
+
+The mod has been tested with the Steam versions. It doesn't need Steam to run, so the GOG and DRM-free versions should work too, but they haven't been tested yet.
+
+## Installing
+
+1. Close the games if they're running.
+2. Download **MonsterPromHubInstaller.exe** from the [latest release](https://github.com/shaysters/monster-prom-hub/releases/latest). It needs 64-bit Windows 10 or later.
+3. Run it. Windows SmartScreen may warn that the app is unrecognized, because the installer is not code-signed. Choose **More info**, then **Run anyway**.
+4. The installer finds the Monster Prom games in your Steam library by itself and lists each one, for example "Steam Monster Camp copy". For a GOG or DRM-free copy, or a game it didn't find, choose "Another folder" and use the Browse button to pick the folder that contains the game's .exe file.
+5. Pick a game and choose **Install**. Do this for each game you want the mod in. The installer adds BepInEx if it's missing, then the mod, and removes the old separate Monster Prom mods if they're there.
+6. Start your screen reader, then start the game. You'll hear "Monster Prom Hub loaded."
+
+### Updating and uninstalling
+
+Keep the installer. Run it again to update to the newest version, repair the mod, or uninstall it, one game at a time. Close the game first. The installer says on its first page when an update is available, and the mod tells you too, once the title menu has been read.
+
+### Installing by hand
+
+1. Download BepInEx 5 for 32-bit Windows, [BepInEx_win_x86_5.4.23.5.zip](https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.5/BepInEx_win_x86_5.4.23.5.zip). The games are 32-bit, so the x64 package won't work.
+2. Extract it into the game folder, the one that contains the game's .exe file. The game folder should then contain `winhttp.dll` and a `BepInEx` folder. On a default Steam install the game folders are:
+
+   ```
+   C:\Program Files (x86)\Steam\steamapps\common\Monster Prom
+   C:\Program Files (x86)\Steam\steamapps\common\Monster Prom 2 - Monster Camp
+   C:\Program Files (x86)\Steam\steamapps\common\Monster Prom 3 - Monster Roadtrip
+   C:\Program Files (x86)\Steam\steamapps\common\Monster Prom 4 - Monster Con
+   ```
+
+   In Steam you can also right-click the game, choose **Manage**, then **Browse local files**. For GOG or DRM-free copies, use the folder you installed the game to.
+3. Start the game once so BepInEx can set itself up, then close it.
+4. Download **MonsterPromHub.zip** from the [latest release](https://github.com/shaysters/monster-prom-hub/releases/latest) and extract it into `BepInEx\plugins` in the game folder. That folder should then contain a `MonsterPromHub` folder. The same zip works in all four games.
+5. Start your screen reader, then start the game. You'll hear "Monster Prom Hub loaded."
+
+To uninstall a manual install, delete the `MonsterPromHub` folder from `BepInEx\plugins`. To remove BepInEx too, delete the `BepInEx` folder, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version` and `changelog.txt` from the game folder.
+
+### Moving from the old Monster Prom mods
+
+The installer removes the old mods for you: Monster Prom Accessibility, Monster Roadtrip Accessibility, Monster Con Accessibility, and Monster Camp Accessibility together with MelonLoader, which Monster Camp used before. Monster Camp now runs on BepInEx like the other three games. Your old installers keep working too: they now install Monster Prom Hub.
+
+If you hear "The old accessibility mod for this game is still installed", Monster Prom Hub has found one of the old mods and is staying quiet so the two don't talk over each other. Run the Monster Prom Hub installer again for that game, or delete the old mod's file by hand:
+
+- Monster Prom: `BepInEx\plugins\MonsterPromAccessibility.dll`
+- Monster Camp: `Mods\GameMod.dll`, and `version.dll` in the game folder to turn MelonLoader off
+- Monster Roadtrip: `BepInEx\plugins\RoadtripAccessibilityMod.dll`
+- Monster Con: `BepInEx\plugins\MonsterConAccessibilityMod.dll`
+
+If you used the old Monster Prom mod's settings file, your speech output and speed are carried over.
+
+## Keys
+
+These keys work the same in all four games.
+
+| Keyboard | Controller | What it does |
+|---|---|---|
+| r | Left stick click | Repeat the last thing the mod said. In Monster Roadtrip it repeats the last line of dialogue. |
+| t | Right stick click | Read the current player's stats. |
+| c | None | In an online lobby, read the online code again. |
+| m | None | Open or close the mod's settings. |
+
+Some games keep a few extra keys:
+
+| Game | Keyboard | Controller | What it does |
+|---|---|---|---|
+| Monster Prom | e | None | Read the current player's stats (the old key; t does the same). |
+| Monster Prom | None | Left bumper | Repeat the last thing the mod said (the old button). |
+| Monster Roadtrip | g | None | Repeat (the old key; r does the same). |
+| Monster Roadtrip | e | Left bumper | Open or check the destination guide (a game key the mod reads). |
+| Monster Roadtrip | Hold q | Right trigger | Check your Prank Dollarz (a game key the mod reads). |
+| Monster Roadtrip | 1, 2, 3, 4 | Right bumper | Check your current Prank Dares (a game key the mod reads). On a controller, move through them with the right stick. |
+
+Notes:
+
+- The games' own navigation, confirm and back controls work as normal. In Monster Camp, the arrow keys move through most menus, Enter confirms and Escape goes back.
+- In Monster Prom, on a controller, press Square on PlayStation or X on Xbox on the main menu to start using the menus. The game needs this; it isn't caused by the mod.
+- When you host an online match, the online code is read digit by digit.
+- Tables and campfire spots say who is sitting there and how many seats are free, for example "Table 2: Vera, Liam, Shopkeeper. 1 seat free."
+- Stat changes are read as they happen, for example "Blue Charm plus 3."
+- In Monster Roadtrip, some gallery pictures are unlocked in the Meta-Shop.
+- In Monster Con, the schedule screen reads a short summary of the current and next stop.
+
+## Settings
+
+Press m in any of the games to open the mod's settings. Up and Down move through the list, Left and Right change a setting, and Enter or Space change it too. Home and End jump to the first and last setting, r repeats the current one, and Escape or m close the list. On a controller, use the d-pad, A to change and B to close. The game's own controls are paused while the list is open. Settings are saved by themselves, and each game keeps its own.
+
+- **Speech output**: Automatic (the default) uses your screen reader if one is running, otherwise Windows speech. You can also pick one, such as NVDA, JAWS, SAPI or OneCore. Outputs that can't start right now, like a screen reader that isn't running, are skipped.
+- **Windows speech speed**: from -10 to 10, with 0 as the default. This only changes Windows speech, not your screen reader's speed.
+- **Announce updates** (on by default): when a newer version of the mod is out, say so on the title screen. When it's off, the mod doesn't check for updates at all.
+
+## Changing what the mod says
+
+These files are plain text, so you can edit or translate them. They're in `BepInEx\plugins\MonsterPromHub\Games` in the game folder:
+
+- `MonsterRoadtrip\GalleryDescriptions.txt`: Monster Roadtrip's gallery picture descriptions.
+- `MonsterRoadtrip\Localization\English.txt`: many of the phrases the mod adds in Monster Roadtrip.
+- `MonsterCamp\Localization\English.lang`: the phrases the mod adds in Monster Camp. To translate them, copy it to `<Language>.lang` in the same folder; each line is `key=value`. Monster Camp's own text follows the game's language.
+
+## Known limitations
+
+- Monster Prom: in the gallery, Monstersonas and More Art read the caption text the game has, such as character and artist lines, not full descriptions of the pictures. Endings and Polaroids just say "Gallery image selected", because the game has no text for them. Thumbnails may be read as "Art" followed by a number, which is the game's own label. Slider values in the settings menu aren't read, because the game doesn't make them available.
+- Monster Camp: gallery images don't have descriptions yet.
+- Monster Roadtrip: the Sticker Studio isn't accessible. The gallery descriptions were written by AI and may not be completely accurate.
+- Monster Con: the schedule screen only has the short summary above. Pepper markers on date choices are only shown as pictures, so the mod can't read them yet. Gallery pictures don't have descriptions. The in-game manual text included with the mod was written by AI and may not be completely accurate.
+
+## Troubleshooting
+
+BepInEx keeps a log in each game's folder:
+
+```
+BepInEx\LogOutput.log
+```
+
+It shows whether the mod loaded, which game it found and which speech output it chose. If something goes wrong, include the log when you report it.
+
+- **No speech at all:** make sure BepInEx is installed and that the `MonsterPromHub` folder is in `BepInEx\plugins`, with `MonsterPromHub.dll`, `prism.dll` and the `Games` folder inside it. Running the installer again and choosing Repair fixes most problems.
+- **"The old accessibility mod for this game is still installed":** see [Moving from the old Monster Prom mods](#moving-from-the-old-monster-prom-mods).
+- **Windows speech talks instead of your screen reader:** start your screen reader before the game. If you start it after, restart the game, or pick your screen reader under Speech output in the settings (m).
+- **Speech stops when you switch windows:** this is on purpose. The mod goes quiet while the game isn't the active window.
+
+To report a problem or suggest something, open an issue on the [GitHub page](https://github.com/shaysters/monster-prom-hub/issues).
+
+## Credits
+
+This mod was developed by [Shaysters](https://github.com/shaysters), with code written by Codex (OpenAI) and Claude (Anthropic).
+
+The Monster Roadtrip gallery descriptions and manual text, and the Monster Con manual text, were made by AI. The Monster Roadtrip manual was edited by Misty Rayburn.
+
+The installer is built with [Loadstone](https://github.com/bradjrenshaw/loadstone) by [Bradley Renshaw](https://github.com/bradjrenshaw).
+
+Speech is provided by [Prism](https://github.com/ethindp/prism) by Ethin Probst, under the MPL-2.0 license. Its license files are in the `Prism` folder.
+
+Monster Prom, Monster Camp, Monster Roadtrip and Monster Con are made by Beautiful Glitch. This mod isn't affiliated with or endorsed by Beautiful Glitch.
+
+## For developers
+
+Build and release instructions are in [DEVELOPING.md](DEVELOPING.md).

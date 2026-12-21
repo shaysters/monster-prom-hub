@@ -1,0 +1,22 @@
+<Project>
+  <!-- Where the four games are installed. Override any of these on the command line, e.g.
+       dotnet build -p:MonsterConDir="D:\Games\Monster Prom 4 - Monster Con" -->
+  <PropertyGroup>
+    <SteamCommon Condition="'$(SteamCommon)' == ''">C:\Program Files (x86)\Steam\steamapps\common</SteamCommon>
+    <MonsterPromDir Condition="'$(MonsterPromDir)' == ''">$(SteamCommon)\Monster Prom</MonsterPromDir>
+    <MonsterCampDir Condition="'$(MonsterCampDir)' == ''">$(SteamCommon)\Monster Prom 2 - Monster Camp</MonsterCampDir>
+    <MonsterRoadtripDir Condition="'$(MonsterRoadtripDir)' == ''">$(SteamCommon)\Monster Prom 3 - Monster Roadtrip</MonsterRoadtripDir>
+    <MonsterConDir Condition="'$(MonsterConDir)' == ''">$(SteamCommon)\Monster Prom 4 - Monster Con</MonsterConDir>
+
+    <MonsterPromManaged>$(MonsterPromDir)\MonsterProm_Data\Managed</MonsterPromManaged>
+    <MonsterCampManaged>$(MonsterCampDir)\MonsterCamp_Data\Managed</MonsterCampManaged>
+    <MonsterRoadtripManaged>$(MonsterRoadtripDir)\MonsterRoadtrip_Data\Managed</MonsterRoadtripManaged>
+    <MonsterConManaged>$(MonsterConDir)\MonsterCon_Data\Managed</MonsterConManaged>
+
+    <!-- BepInEx 5.4.23.5 (x86). Every game uses the same version; any one copy builds them all. -->
+    <BepInExCore Condition="'$(BepInExCore)' == ''">$(MonsterPromDir)\BepInEx\core</BepInExCore>
+
+    <!-- Everything lands in one folder laid out like BepInEx\plugins\MonsterPromHub. -->
+    <HubOut>$(MSBuildThisFileDirectory)..\bin\MonsterPromHub\</HubOut>
+  </PropertyGroup>
+</Project>

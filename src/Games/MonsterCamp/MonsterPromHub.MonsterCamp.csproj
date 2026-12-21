@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GameId>MonsterCamp</GameId>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>GameMod</RootNamespace>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <Import Project="..\..\..\build\Games.props" />
+  <PropertyGroup>
+    <GameManaged>$(MonsterCampManaged)</GameManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <UnityModules Include="UnityEngine.InputLegacyModule;UnityEngine.UnityWebRequestModule;UnityEngine.UI;UnityEngine.UIModule;netstandard" />
+  </ItemGroup>
+
+  <Import Project="..\..\..\build\Module.props" />
+</Project>
