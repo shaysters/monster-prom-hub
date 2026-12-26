@@ -9,7 +9,7 @@ Monster Prom Hub replaces the four separate mods: Monster Prom Accessibility, Mo
 Monster Prom Hub is an unofficial, fan-made mod. It isn't affiliated with, endorsed by or supported by Beautiful Glitch.
 
 - Join the Discord to chat, get help or report problems: <https://discord.gg/KNDXhztGGK>
-- Support shaysters on Ko-fi: <https://ko-fi.com/shaysters>
+- Support shaysters on Patreon: <https://patreon.com/ShayMods626>
 
 Version 2.3.0. See [CHANGELOG.md](CHANGELOG.md) for what has changed.
 
