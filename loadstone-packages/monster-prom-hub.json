@@ -13,7 +13,10 @@
   "distributions": {
     "steam": "supported",
     "gog": "untested",
-    "standalone": "untested"
+    "standalone": "untested",
+    "epic": "untested",
+    "gamepass": "untested",
+    "itch": "untested"
   },
   "dependencies": [
     {

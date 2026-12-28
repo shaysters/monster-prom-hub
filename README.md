@@ -30,7 +30,7 @@ The mod has been tested with the Steam versions. It doesn't need Steam to run, s
 1. Close the games if they're running.
 2. Download **MonsterPromHubInstaller.exe** from the [latest release](https://github.com/shaysters/monster-prom-hub/releases/latest). It needs 64-bit Windows 10 or later.
 3. Run it. Windows SmartScreen may warn that the app is unrecognized, because the installer is not code-signed. Choose **More info**, then **Run anyway**.
-4. The installer finds the Monster Prom games in your Steam library by itself and lists each one, for example "Steam Monster Camp copy". For a GOG or DRM-free copy, or a game it didn't find, choose "Another folder" and use the Browse button to pick the folder that contains the game's .exe file.
+4. The installer finds the Monster Prom games by itself, from Steam, GOG, Epic, the itch app, the Xbox app or another store, and also if you unpacked them in your Downloads, Desktop or Documents folder or in a folder called Games. It lists each one, for example "Steam Monster Camp copy". For a game it didn't find, choose "Another folder" and use the Browse button to pick the folder that contains the game's .exe file.
 5. Pick a game and choose **Install**. Do this for each game you want the mod in. The installer adds BepInEx if it's missing, then the mod, and removes the old separate Monster Prom mods if they're there.
 6. Start your screen reader, then start the game. You'll hear "Monster Prom Hub loaded."
 
