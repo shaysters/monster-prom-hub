@@ -98,7 +98,10 @@ Notes:
 - While you're typing in a text field, such as a name or pronouns, these letters just type and the mod ignores them.
 - The stick clicks work on Xbox and PlayStation controllers, including the DualSense, with or without Steam Input.
 - Monster Roadtrip has no extra keys: the game itself uses r and c. Monster Camp and Monster Con use c themselves, so the online code moved to o in every game.
-- The games' own navigation, confirm and back controls work as normal. In Monster Camp, the arrow keys move through most menus, Enter confirms and Escape goes back.
+- The games' own navigation, confirm and back controls work as normal. In Monster Camp:
+  - Arrow keys: move through most menus.
+  - Enter: confirm.
+  - Escape: go back.
 - In Monster Prom, on a controller, press Square on PlayStation or X on Xbox on the main menu to start using the menus. The game needs this; it isn't caused by the mod.
 - When you host an online match, the online code is read digit by digit.
 - Tables and campfire spots say who is sitting there and how many seats are free, for example "Table 2: Vera, Liam, Shopkeeper. 1 seat free."
@@ -129,7 +132,22 @@ When you save a design, the mod also saves its description as a text file with t
 
 ## Settings
 
-Press **m** in any of the games to open the mod's settings. Up and Down move through the list, Left and Right change a setting, and Enter or Space change it too. Home and End jump to the first and last setting, g or r repeats the current one, and Escape or m close the list. On a controller, use the d-pad, A to change, the left stick click to repeat and B to close. The game's own controls are paused while the list is open. Settings are saved by themselves, and each game keeps its own.
+Press **m** in any of the games to open the mod's settings.
+
+- Up and Down: move through the list.
+- Left, Right, Enter or Space: change a setting.
+- Home and End: jump to the first and last setting.
+- g or r: repeat the current one.
+- Escape or m: close the list.
+
+On a controller:
+
+- D-pad: move through the list.
+- A: change a setting.
+- Left stick click: repeat the current one.
+- B: close the list.
+
+The game's own controls are paused while the list is open. Settings are saved by themselves, and each game keeps its own.
 
 - **Speech output**: Automatic (the default) uses your screen reader if one is running, otherwise Windows speech. You can also pick one, such as NVDA, JAWS, SAPI or OneCore. Outputs that can't start right now, like a screen reader that isn't running, are skipped.
 - **Windows speech speed**: from -10 to 10, with 0 as the default. This only changes Windows speech, not your screen reader's speed.
